@@ -8,7 +8,7 @@ import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
-import androidx.lifecycle.Transformations;
+import androidx.lifecycle.MediatorLiveData;
 
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.NewsDatabase;
@@ -25,7 +25,8 @@ public class NewsViewModel extends AndroidViewModel {
     private final MutableLiveData<Filter> filter = new MutableLiveData<>(Filter.BENGALS);
     private final MutableLiveData<Boolean> refreshing = new MutableLiveData<>(false);
     private final MutableLiveData<String> message = new MutableLiveData<>();
-    private final LiveData<List<ArticleEntity>> articles;
+    private final MediatorLiveData<List<ArticleEntity>> articles = new MediatorLiveData<>();
+    private LiveData<List<ArticleEntity>> source;
     private final FeedRefresh requests = new FeedRefresh();
     private final Handler main = new Handler(Looper.getMainLooper());
     private boolean initialRefreshStarted;
@@ -34,12 +35,18 @@ public class NewsViewModel extends AndroidViewModel {
         super(application);
         repository = new NewsRepository(
                 NewsDatabase.getInstance(application).articleDao(), new FeedClient());
-        articles = Transformations.switchMap(filter, selected -> {
-            if (selected == Filter.SAVED) {
-                return repository.observeBookmarks();
-            }
-            return repository.observeTeam(toTeam(selected));
-        });
+        observeFilter(Filter.BENGALS);
+    }
+
+    private void observeFilter(Filter selected) {
+        if (source != null) {
+            articles.removeSource(source);
+        }
+        // Clear the replayed value too, so rotation cannot restore the previous feed.
+        articles.setValue(null);
+        source = selected == Filter.SAVED
+                ? repository.observeBookmarks() : repository.observeTeam(toTeam(selected));
+        articles.addSource(source, articles::setValue);
     }
 
     public LiveData<List<ArticleEntity>> getArticles() {
@@ -64,6 +71,7 @@ public class NewsViewModel extends AndroidViewModel {
         }
         clearMessage();
         filter.setValue(selected);
+        observeFilter(selected);
         if (selected == Filter.SAVED) {
             refreshing.setValue(false);
         } else {

@@ -46,6 +46,7 @@ dependencies {
     annotationProcessor(libs.room.compiler)
     implementation(libs.material)
     testImplementation(libs.junit)
+    testImplementation("net.sf.kxml:kxml2:2.3.0")
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 }

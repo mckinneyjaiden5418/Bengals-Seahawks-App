@@ -63,18 +63,14 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             } else {
                 filter = NewsViewModel.Filter.BENGALS;
             }
-            if (filter != viewModel.getFilter().getValue()) {
-                adapter.submitList(null);
-                emptyMessage.setVisibility(View.GONE);
-                viewModel.selectFilter(filter);
-            }
+            viewModel.selectFilter(filter);
         });
         refreshButton.setOnClickListener(view -> viewModel.refresh());
 
         viewModel.getArticles().observe(this, articles -> {
             adapter.submitList(articles);
             boolean empty = articles == null || articles.isEmpty();
-            emptyMessage.setVisibility(empty ? View.VISIBLE : View.GONE);
+            emptyMessage.setVisibility(articles != null && empty ? View.VISIBLE : View.GONE);
             articleList.setVisibility(empty ? View.GONE : View.VISIBLE);
             NewsViewModel.Filter filter = viewModel.getFilter().getValue();
             emptyMessage.setText(filter == NewsViewModel.Filter.SAVED
