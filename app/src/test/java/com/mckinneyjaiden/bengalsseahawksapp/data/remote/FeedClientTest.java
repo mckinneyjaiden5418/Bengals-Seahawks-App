@@ -6,6 +6,8 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
 import org.junit.Test;
+import org.jsoup.Jsoup;
+import static org.junit.Assert.assertNull;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -28,5 +30,28 @@ public class FeedClientTest {
         assertEquals(86_400_000L, rows.get(0).publishedAt);
         assertEquals("Unknown source", rows.get(1).source);
         assertEquals(42L, rows.get(1).publishedAt);
+    }
+
+    @Test public void photosStayWithTheirOwnStoryAndRejectVideoAndCleartext() throws Exception {
+        String rss = "<rss xmlns:media='http://search.yahoo.com/mrss/'><channel>"
+                + "<item><title>One</title><link>https://example.org/1</link>"
+                + "<media:content medium='video' url='https://example.org/movie'/>"
+                + "<media:thumbnail url='https://example.org/1.jpg'/></item>"
+                + "<item><title>Two - Paper</title><source>Paper</source><link>https://example.org/2</link>"
+                + "<enclosure type='image/jpeg' url='http://example.org/2.jpg'/></item>"
+                + "<item><title>Three</title><link>https://example.org/3</link>"
+                + "<enclosure type='image/jpeg' url='https://example.org/3.jpg'/></item></channel></rss>";
+        List<ArticleEntity> rows = new FeedClient().parse(
+                new ByteArrayInputStream(rss.getBytes(StandardCharsets.UTF_8)), Team.BENGALS, 1L);
+        assertEquals("https://example.org/1.jpg", rows.get(0).imageUrl);
+        assertNull(rows.get(1).imageUrl);
+        assertEquals("https://example.org/3.jpg", rows.get(2).imageUrl);
+
+        String card = "<article><a href='/story'>Two</a><figure><img src='/photo.jpg'/></figure></article>";
+        StoryImages.match(rows, Jsoup.parse(card + card.replace("photo", "other"), "https://example.org"));
+        assertNull(rows.get(1).imageUrl);
+        StoryImages.match(rows, Jsoup.parse(card + card.replace("Two", "One"), "https://example.org"));
+        assertEquals("https://example.org/photo.jpg", rows.get(1).imageUrl);
+        assertEquals("https://example.org/1.jpg", rows.get(0).imageUrl);
     }
 }

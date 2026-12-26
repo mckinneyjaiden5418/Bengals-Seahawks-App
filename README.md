@@ -14,6 +14,18 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
+## Appearance and photos
+
+Tap the half-filled circle beside Refresh. Choose Follow device, Light or Dark,
+toggle team colors independently and tap Apply. Saved always uses neutral colors.
+Team logos load from ESPN's CDN. The first load needs a network connection.
+
+Photos come from RSS image metadata or one optional Google News search-page
+request per refresh when images are missing. The app looks for a matching
+headline and skips conflicting matches. Google may omit thumbnails or change
+its markup. Cards remain readable without photos. Glide caches loaded images
+and Room preserves image URLs alongside bookmarks through the v1 to v2 upgrade.
+
 ## Screenshots
 
 Screenshots will be added after the first device-tested release.
