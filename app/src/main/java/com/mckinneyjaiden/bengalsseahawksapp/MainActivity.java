@@ -3,7 +3,20 @@ package com.mckinneyjaiden.bengalsseahawksapp;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.CheckBox;
+import android.widget.ImageView;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatDelegate;
+
+import com.bumptech.glide.Glide;
+import com.google.android.material.button.MaterialButton;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.ProgressBar;
@@ -26,6 +39,8 @@ import com.mckinneyjaiden.bengalsseahawksapp.ui.NewsViewModel;
 
 
 public class MainActivity extends AppCompatActivity implements ArticleAdapter.Listener {
+    private SharedPreferences appearance;
+    private ArticleAdapter adapter;
     private NewsViewModel viewModel;
     private TextView emptyMessage;
     private ProgressBar loading;
@@ -33,6 +48,8 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        appearance = getSharedPreferences("appearance", MODE_PRIVATE);
+        getDelegate().setLocalNightMode(appearance.getInt("night", AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
@@ -43,7 +60,8 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         loading = findViewById(R.id.loading);
         refreshButton = findViewById(R.id.refresh_button);
 
-        ArticleAdapter adapter = new ArticleAdapter(this);
+        findViewById(R.id.appearance_button).setOnClickListener(v -> showAppearance());
+        adapter = new ArticleAdapter(this);
         RecyclerView articleList = findViewById(R.id.article_list);
         articleList.setAdapter(adapter);
 
@@ -51,6 +69,7 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         NewsViewModel.Filter current = viewModel.getFilter().getValue();
         filters.check(current == NewsViewModel.Filter.SEAHAWKS ? R.id.filter_seahawks
                 : current == NewsViewModel.Filter.SAVED ? R.id.filter_saved : R.id.filter_bengals);
+        viewModel.getFilter().observe(this, this::styleHeader);
         filters.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) {
                 return;
@@ -116,6 +135,74 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+    }
+
+    private void showAppearance() {
+        RadioGroup modes = new RadioGroup(this);
+        int pad = Math.round(20 * getResources().getDisplayMetrics().density);
+        modes.setPadding(pad, 0, pad, 0);
+        int[] values = {AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+                AppCompatDelegate.MODE_NIGHT_NO, AppCompatDelegate.MODE_NIGHT_YES};
+        int[] labels = {R.string.system, R.string.light, R.string.dark};
+        for (int i = 0; i < labels.length; i++) {
+            RadioButton button = new RadioButton(this);
+            button.setId(View.generateViewId());
+            button.setText(labels[i]);
+            button.setMinHeight(Math.round(48 * getResources().getDisplayMetrics().density));
+            modes.addView(button);
+            if (values[i] == getDelegate().getLocalNightMode()) modes.check(button.getId());
+        }
+        CheckBox colors = new CheckBox(this);
+        colors.setText(R.string.team_colors);
+        colors.setChecked(appearance.getBoolean("colors", true));
+        modes.addView(colors);
+        new AlertDialog.Builder(this).setTitle(R.string.appearance).setView(modes)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.apply, (dialog, which) -> {
+                    int index = modes.indexOfChild(modes.findViewById(modes.getCheckedRadioButtonId()));
+                    int night = values[index];
+                    appearance.edit().putInt("night", night).putBoolean("colors", colors.isChecked()).apply();
+                    styleHeader(viewModel.getFilter().getValue());
+                    getDelegate().setLocalNightMode(night);
+                }).show();
+    }
+
+    private void styleHeader(NewsViewModel.Filter selected) {
+        boolean saved = selected == NewsViewModel.Filter.SAVED;
+        boolean cin = selected == NewsViewModel.Filter.BENGALS;
+        boolean team = !saved && appearance.getBoolean("colors", true);
+        int background = team ? (cin ? 0xff121212 : 0xff002244) : getColor(R.color.card_background);
+        int foreground = team ? Color.WHITE : getColor(R.color.ink);
+        int accent = team ? (cin ? 0xffff682f : 0xff83dc37) : foreground;
+        int ink = !team ? background : (cin ? Color.BLACK : 0xff002244);
+        boolean dark = (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        int detail = !team ? foreground : dark ? accent : (cin ? 0xffac3500 : 0xff005479);
+        adapter.setAccent(detail);
+        findViewById(R.id.masthead).setBackgroundColor(background);
+        findViewById(R.id.team_filters).setBackgroundColor(background);
+        TextView city = findViewById(R.id.city);
+        city.setText(saved ? R.string.library : cin ? R.string.city_cin : R.string.city_sea);
+        city.setTextColor(accent);
+        TextView title = findViewById(R.id.app_title);
+        title.setText(saved ? R.string.saved : cin ? R.string.bengals : R.string.seahawks);
+        title.setTextColor(foreground);
+        ImageView logo = findViewById(R.id.team_logo);
+        Glide.with(this).clear(logo);
+        logo.setVisibility(saved ? View.GONE : View.VISIBLE);
+        if (!saved) {
+            Glide.with(this).load("https://a.espncdn.com/i/teamlogos/nfl/500/"
+                    + (cin ? "cin" : "sea") + ".png").into(logo);
+        }
+        refreshButton.setColorFilter(foreground);
+        ((ImageButton) findViewById(R.id.appearance_button)).setColorFilter(foreground);
+        loading.setIndeterminateTintList(ColorStateList.valueOf(detail));
+        int active = saved ? R.id.filter_saved : cin ? R.id.filter_bengals : R.id.filter_seahawks;
+        for (int id : new int[]{R.id.filter_bengals, R.id.filter_seahawks, R.id.filter_saved}) {
+            MaterialButton tab = findViewById(id);
+            tab.setBackgroundTintList(ColorStateList.valueOf(id == active ? accent : background));
+            tab.setTextColor(id == active ? ink : foreground);
+        }
     }
 
     private void showMessage(String message) {

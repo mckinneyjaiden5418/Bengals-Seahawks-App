@@ -2,11 +2,14 @@ package com.mckinneyjaiden.bengalsseahawksapp.data.local;
 
 import android.content.Context;
 
+import androidx.annotation.NonNull;
+import androidx.room.migration.Migration;
+import androidx.sqlite.db.SupportSQLiteDatabase;
 import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {ArticleEntity.class}, version = 1, exportSchema = false)
+@Database(entities = {ArticleEntity.class}, version = 2, exportSchema = false)
 public abstract class NewsDatabase extends RoomDatabase {
     private static volatile NewsDatabase instance;
 
@@ -20,7 +23,12 @@ public abstract class NewsDatabase extends RoomDatabase {
                             context.getApplicationContext(),
                             NewsDatabase.class,
                             "news.db"
-                    ).build();
+                    ).addMigrations(new Migration(1, 2) {
+                        @Override
+                        public void migrate(@NonNull SupportSQLiteDatabase db) {
+                            db.execSQL("ALTER TABLE articles ADD COLUMN imageUrl TEXT");
+                        }
+                    }).build();
                 }
             }
         }

@@ -5,6 +5,11 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.ImageView;
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.request.target.DrawableImageViewTarget;
+import android.graphics.drawable.Drawable;
+import java.util.Objects;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -34,7 +39,8 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                 @Override
                 public boolean areContentsTheSame(@NonNull ArticleEntity oldItem,
                                                   @NonNull ArticleEntity newItem) {
-                    return oldItem.title.equals(newItem.title)
+                    return Objects.equals(oldItem.imageUrl, newItem.imageUrl)
+                            && oldItem.title.equals(newItem.title)
                             && oldItem.source.equals(newItem.source)
                             && oldItem.publishedAt == newItem.publishedAt
                             && oldItem.bookmarked == newItem.bookmarked;
@@ -42,6 +48,19 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             };
 
     private final Listener listener;
+    private int accent;
+
+    public void setAccent(int color) {
+        if (accent == color) return;
+        accent = color;
+        notifyItemRangeChanged(0, getItemCount());
+    }
+
+    @Override
+    public void onViewRecycled(@NonNull ArticleViewHolder holder) {
+        Glide.with(holder.photo.getContext().getApplicationContext()).clear(holder.photo);
+        super.onViewRecycled(holder);
+    }
 
     public ArticleAdapter(Listener listener) {
         super(DIFF);
@@ -62,25 +81,45 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
     }
 
     class ArticleViewHolder extends RecyclerView.ViewHolder {
+        private final ImageView photo;
+        private final TextView publisher;
         private final TextView title;
         private final TextView metadata;
         private final ImageButton bookmark;
 
         ArticleViewHolder(@NonNull View itemView) {
             super(itemView);
+            photo = itemView.findViewById(R.id.lead_photo);
+            publisher = itemView.findViewById(R.id.publisher);
             title = itemView.findViewById(R.id.article_title);
             metadata = itemView.findViewById(R.id.article_metadata);
             bookmark = itemView.findViewById(R.id.bookmark_button);
         }
 
         void bind(ArticleEntity article) {
-            title.setText(article.title);
+            Glide.with(itemView).clear(photo);
+            photo.setVisibility(View.GONE);
+            if (article.imageUrl != null) {
+                Glide.with(itemView).load(article.imageUrl).override(960, 540).centerCrop()
+                        .dontAnimate().into(new DrawableImageViewTarget(photo) {
+                            @Override
+                            protected void setResource(Drawable drawable) {
+                                super.setResource(drawable);
+                                photo.setVisibility(drawable == null ? View.GONE : View.VISIBLE);
+                            }
+                        });
+            }
+            String suffix = " - " + article.source;
+            title.setText(article.title.endsWith(suffix) && article.title.length() > suffix.length()
+                    ? article.title.substring(0, article.title.length() - suffix.length()) : article.title);
+            publisher.setText(article.source);
+            publisher.setTextColor(accent);
             String date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                     .format(new Date(article.publishedAt));
-            metadata.setText(itemView.getContext().getString(
-                    R.string.article_metadata, article.source, date));
-            bookmark.setImageResource(article.bookmarked
-                    ? android.R.drawable.btn_star_big_on : android.R.drawable.btn_star_big_off);
+            metadata.setText(date);
+            bookmark.setColorFilter(article.bookmarked ? accent
+                    : itemView.getContext().getColor(R.color.ink_muted));
+            bookmark.setImageResource(article.bookmarked ? R.drawable.ic_marked : R.drawable.ic_mark);
             bookmark.setContentDescription(itemView.getContext().getString(
                     article.bookmarked ? R.string.remove_bookmark : R.string.add_bookmark));
             bookmark.setOnClickListener(view -> listener.onToggleBookmark(article));

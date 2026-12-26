@@ -43,7 +43,7 @@ public class NewsRepository {
                 for (ArticleEntity article : feedClient.fetch(team)) {
                     articleDao.insertIfNew(article);
                     articleDao.updateRemoteFields(article.id, article.title, article.source,
-                            article.publishedAt, article.fetchedAt);
+                            article.publishedAt, article.fetchedAt, article.imageUrl);
                 }
                 articleDao.deleteOldUnbookmarked(fetchedAt - CACHE_RETENTION_MS);
             } catch (Exception exception) {

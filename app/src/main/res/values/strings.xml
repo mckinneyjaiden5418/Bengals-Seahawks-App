@@ -7,7 +7,16 @@
     <string name="add_bookmark">Save article</string>
     <string name="remove_bookmark">Remove saved article</string>
     <string name="empty_feed">No stories yet. Tap refresh to try again.</string>
-    <string name="empty_saved">No saved stories yet. Tap a star to save an article.</string>
+    <string name="empty_saved">No saved stories yet. Tap a bookmark to save an article.</string>
     <string name="article_metadata">%1$s  •  %2$s</string>
     <string name="invalid_article_link">This article link cannot be opened.</string>
+    <string name="appearance">Appearance</string>
+    <string name="team_colors">Use team colors</string>
+    <string name="system">Follow device</string>
+    <string name="dark">Dark</string>
+    <string name="light">Light</string>
+    <string name="city_cin">Cincinnati</string>
+    <string name="city_sea">Seattle</string>
+    <string name="library">Reading list</string>
+    <string name="apply">Apply</string>
 </resources>

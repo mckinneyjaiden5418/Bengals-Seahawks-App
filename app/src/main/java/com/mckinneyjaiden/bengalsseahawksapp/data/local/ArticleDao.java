@@ -19,8 +19,8 @@ public interface ArticleDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long insertIfNew(ArticleEntity article);
 
-    @Query("UPDATE articles SET title = :title, source = :source, publishedAt = :publishedAt, fetchedAt = :fetchedAt WHERE id = :id")
-    void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt);
+    @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, imageUrl), title = :title, source = :source, publishedAt = :publishedAt, fetchedAt = :fetchedAt WHERE id = :id")
+    void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt, String imageUrl);
 
     @Query("UPDATE articles SET bookmarked = :bookmarked WHERE id = :id")
     void setBookmarked(String id, boolean bookmarked);
