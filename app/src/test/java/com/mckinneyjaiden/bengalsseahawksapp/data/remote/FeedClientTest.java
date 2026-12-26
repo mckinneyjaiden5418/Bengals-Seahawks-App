@@ -18,7 +18,7 @@ public class FeedClientTest {
         String rss = "<rss><channel>"
                 + "<item><title>Invalid</title><link>javascript:bad</link></item>"
                 + "<item><title>Seattle &amp; Cincinnati</title><link>https://example.org/a</link>"
-                + "<source>Local paper</source><pubDate>Fri, 02 Jan 1970 00:00:00 GMT</pubDate></item>"
+                + "<source url='https://www.Example.org'>Local paper</source><pubDate>Fri, 02 Jan 1970 00:00:00 GMT</pubDate></item>"
                 + "<item><title>Update</title><link>https://example.org/b</link></item>"
                 + "</channel></rss>";
         List<ArticleEntity> rows = new FeedClient().parse(
@@ -27,6 +27,8 @@ public class FeedClientTest {
         assertEquals("Seattle & Cincinnati", rows.get(0).title);
         assertEquals("SEAHAWKS|https://example.org/a", rows.get(0).id);
         assertEquals("Local paper", rows.get(0).source);
+        assertEquals("example.org", rows.get(0).publisherHost);
+        assertNull(rows.get(1).publisherHost);
         assertEquals(86_400_000L, rows.get(0).publishedAt);
         assertEquals("Unknown source", rows.get(1).source);
         assertEquals(42L, rows.get(1).publishedAt);

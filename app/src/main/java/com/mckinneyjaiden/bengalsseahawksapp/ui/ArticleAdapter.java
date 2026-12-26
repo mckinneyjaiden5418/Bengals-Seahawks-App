@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.mckinneyjaiden.bengalsseahawksapp.R;
+import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 
 import java.text.DateFormat;
@@ -115,7 +116,9 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                         });
             }
             title.setText(article.headline());
-            publisher.setText(article.source);
+            publisher.setText(Sources.social(article)
+                    ? itemView.getContext().getString(R.string.saved_rumor, article.source)
+                    : article.source);
             publisher.setTextColor(accent);
             String date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
                     .format(new Date(article.publishedAt));

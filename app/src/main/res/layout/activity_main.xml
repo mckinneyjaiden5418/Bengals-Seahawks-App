@@ -121,6 +121,39 @@
             app:cornerRadius="0dp" />
     </com.google.android.material.button.MaterialButtonToggleGroup>
 
+    <LinearLayout
+        android:id="@+id/source_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:background="@color/card_background"
+        android:gravity="center_vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/team_filters">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sources"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="start|center_vertical"
+            android:minHeight="48dp"
+            android:text="@string/all_sources"
+            android:textColor="@color/ink" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/rumors"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/rumors"
+            android:textColor="@color/ink" />
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/loading"
         style="?android:attr/progressBarStyleHorizontal"
@@ -130,7 +163,7 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/team_filters"
+        app:layout_constraintTop_toBottomOf="@id/source_bar"
         tools:visibility="visible" />
 
     <androidx.recyclerview.widget.RecyclerView
@@ -151,7 +184,7 @@
 
     <TextView
         android:id="@+id/empty_message"
-        android:layout_width="wrap_content"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_margin="32dp"
         android:gravity="center"

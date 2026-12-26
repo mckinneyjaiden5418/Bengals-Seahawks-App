@@ -21,6 +21,7 @@ public class ArticleEntity {
     public final long fetchedAt;
     public final boolean bookmarked;
     public String imageUrl;
+    public String publisherHost;
 
     public ArticleEntity(@NonNull String id, @NonNull String url, @NonNull String team,
                          @NonNull String title, @NonNull String source,

@@ -36,13 +36,13 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.model.ArticleLinks;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.ArticleAdapter;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.NewsViewModel;
+import com.mckinneyjaiden.bengalsseahawksapp.ui.SourceControls;
 
 
 public class MainActivity extends AppCompatActivity implements ArticleAdapter.Listener {
     private SharedPreferences appearance;
     private ArticleAdapter adapter;
     private NewsViewModel viewModel;
-    private TextView emptyMessage;
     private ProgressBar loading;
     private ImageButton refreshButton;
 
@@ -56,7 +56,6 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         applySystemBarInsets();
 
         viewModel = new ViewModelProvider(this).get(NewsViewModel.class);
-        emptyMessage = findViewById(R.id.empty_message);
         loading = findViewById(R.id.loading);
         refreshButton = findViewById(R.id.refresh_button);
 
@@ -86,15 +85,7 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         });
         refreshButton.setOnClickListener(view -> viewModel.refresh());
 
-        viewModel.getArticles().observe(this, articles -> {
-            adapter.submitList(articles);
-            boolean empty = articles == null || articles.isEmpty();
-            emptyMessage.setVisibility(articles != null && empty ? View.VISIBLE : View.GONE);
-            articleList.setVisibility(empty ? View.GONE : View.VISIBLE);
-            NewsViewModel.Filter filter = viewModel.getFilter().getValue();
-            emptyMessage.setText(filter == NewsViewModel.Filter.SAVED
-                    ? R.string.empty_saved : R.string.empty_feed);
-        });
+        new SourceControls(this, viewModel, adapter);
         viewModel.getRefreshing().observe(this, refreshing -> {
             boolean active = Boolean.TRUE.equals(refreshing);
             loading.setVisibility(active ? View.VISIBLE : View.GONE);
