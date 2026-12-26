@@ -66,5 +66,8 @@ public class FeedClientTest {
         StoryImages.match(rows, Jsoup.parse(card, "https://news.google.com"));
         assertEquals("https://news.google.com/lead.jpg", first.imageUrl);
         assertNull(second.imageUrl);
+        StoryImages.match(java.util.Collections.singletonList(second),
+                Jsoup.parse(card, "https://news.google.com"));
+        assertNull(second.imageUrl);
     }
 }

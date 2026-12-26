@@ -38,6 +38,7 @@ final class StoryImages {
     static void match(List<ArticleEntity> rows, Document page) {
         Map<String, String> byId = new HashMap<>();
         Map<String, String> byTitle = new HashMap<>();
+        Map<String, String> idsByTitle = new HashMap<>();
         Map<String, Integer> counts = new HashMap<>();
         for (ArticleEntity row : rows) counts.merge(row.headline(), 1, Integer::sum);
 
@@ -53,13 +54,19 @@ final class StoryImages {
             Element link = links.get(0);
             String id = storyId(link.absUrl("href"));
             if (id != null) byId.merge(id, url, (a, b) -> a.equals(b) ? a : "");
-            byTitle.merge(link.text().trim(), url, (a, b) -> "");
+            String title = link.text().trim();
+            idsByTitle.put(title, id);
+            byTitle.merge(title, url, (a, b) -> "");
         }
         for (ArticleEntity row : rows) {
             if (row.imageUrl != null) continue;
-            String candidate = byId.get(storyId(row.url));
+            String id = storyId(row.url);
+            String candidate = byId.get(id);
             String title = row.headline();
-            if (candidate == null && counts.get(title) == 1) candidate = byTitle.get(title);
+            if (candidate == null && counts.get(title) == 1
+                    && (id == null || idsByTitle.get(title) == null)) {
+                candidate = byTitle.get(title);
+            }
             if (isPhoto(candidate)) row.imageUrl = candidate;
         }
     }
