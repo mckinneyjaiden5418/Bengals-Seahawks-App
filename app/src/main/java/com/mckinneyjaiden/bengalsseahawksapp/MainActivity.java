@@ -48,6 +48,9 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         articleList.setAdapter(adapter);
 
         MaterialButtonToggleGroup filters = findViewById(R.id.team_filters);
+        NewsViewModel.Filter current = viewModel.getFilter().getValue();
+        filters.check(current == NewsViewModel.Filter.SEAHAWKS ? R.id.filter_seahawks
+                : current == NewsViewModel.Filter.SAVED ? R.id.filter_saved : R.id.filter_bengals);
         filters.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) {
                 return;
@@ -61,14 +64,13 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
                 filter = NewsViewModel.Filter.BENGALS;
             }
             viewModel.selectFilter(filter);
-            viewModel.refresh();
         });
         refreshButton.setOnClickListener(view -> viewModel.refresh());
 
         viewModel.getArticles().observe(this, articles -> {
             adapter.submitList(articles);
             boolean empty = articles == null || articles.isEmpty();
-            emptyMessage.setVisibility(empty ? View.VISIBLE : View.GONE);
+            emptyMessage.setVisibility(articles != null && empty ? View.VISIBLE : View.GONE);
             articleList.setVisibility(empty ? View.GONE : View.VISIBLE);
             NewsViewModel.Filter filter = viewModel.getFilter().getValue();
             emptyMessage.setText(filter == NewsViewModel.Filter.SAVED
