@@ -22,8 +22,8 @@ Screenshots will be added after the first device-tested release.
 
 ### Requirements
 
-- Android Studio with the Android SDK installed
-- JDK 11 or newer
+- Android Studio with SDK platform 36.1 installed
+- JDK 21 for Gradle (Java 11 source compatibility)
 - An Android device or emulator running Android 7.0 (API 24) or newer
 
 ### Run the app
@@ -38,6 +38,26 @@ Or build from the command line:
 ```bash
 ./gradlew assembleDebug
 ```
+
+On Windows use `.\gradlew.bat assembleDebug`. With USB debugging enabled and
+one authorized device connected, use `.\gradlew.bat installDebug` to install.
+The local APK is in `app/build/outputs/apk/debug/app-debug.apk`.
+
+### Test on a Galaxy A35
+
+1. For regular updates, use the same Android Studio installation and debug key.
+   For a quick trial, open **Actions → Android checks** on GitHub, select a
+   successful run from a trusted branch and download **bengals-seahawks-debug**.
+   Extract the ZIP and open the APK on the phone. Allow installation from your
+   file manager only for this install if prompted.
+2. CI runners generate temporary debug keys. Changing signing keys can require
+   uninstalling first, which deletes local bookmarks. These are test builds.
+3. Switch from Bengals to Seahawks during loading, rotate, then check the selected
+   team and headlines. Save a story, refresh, reopen offline and check Saved.
+   Reconnect and open the link in your browser.
+
+The app fetches on launch, team selection and manual refresh. Background alerts
+and publisher selection are planned.
 
 ## Architecture
 

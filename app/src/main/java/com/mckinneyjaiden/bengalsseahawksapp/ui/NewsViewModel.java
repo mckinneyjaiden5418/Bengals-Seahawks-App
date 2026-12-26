@@ -1,6 +1,8 @@
 package com.mckinneyjaiden.bengalsseahawksapp.ui;
 
 import android.app.Application;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -24,6 +26,8 @@ public class NewsViewModel extends AndroidViewModel {
     private final MutableLiveData<Boolean> refreshing = new MutableLiveData<>(false);
     private final MutableLiveData<String> message = new MutableLiveData<>();
     private final LiveData<List<ArticleEntity>> articles;
+    private final FeedRefresh requests = new FeedRefresh();
+    private final Handler main = new Handler(Looper.getMainLooper());
     private boolean initialRefreshStarted;
 
     public NewsViewModel(@NonNull Application application) {
@@ -55,7 +59,16 @@ public class NewsViewModel extends AndroidViewModel {
     }
 
     public void selectFilter(Filter selected) {
+        if (selected == filter.getValue()) {
+            return;
+        }
+        clearMessage();
         filter.setValue(selected);
+        if (selected == Filter.SAVED) {
+            refreshing.setValue(false);
+        } else {
+            refresh();
+        }
     }
 
     public void refreshOnce() {
@@ -66,19 +79,23 @@ public class NewsViewModel extends AndroidViewModel {
     }
 
     public void refresh() {
-        if (Boolean.TRUE.equals(refreshing.getValue())) {
-            return;
-        }
         Filter selected = filter.getValue();
         if (selected == Filter.SAVED) {
             message.setValue("Saved stories are available offline.");
             return;
         }
+        Team team = toTeam(selected);
         refreshing.setValue(true);
-        repository.refresh(toTeam(selected), error -> {
-            refreshing.postValue(false);
-            message.postValue(error == null ? "Feed updated." : error);
-        });
+        if (!requests.begin(team)) {
+            return;
+        }
+        repository.refresh(team, error -> main.post(() -> {
+            Filter current = filter.getValue();
+            if (requests.finish(team, current == Filter.SAVED ? null : toTeam(current))) {
+                refreshing.setValue(false);
+                message.setValue(error == null ? "Feed updated." : error);
+            }
+        }));
     }
 
     public void toggleBookmark(ArticleEntity article) {
