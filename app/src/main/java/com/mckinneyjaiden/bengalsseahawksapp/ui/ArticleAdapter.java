@@ -109,9 +109,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                             }
                         });
             }
-            String suffix = " - " + article.source;
-            title.setText(article.title.endsWith(suffix) && article.title.length() > suffix.length()
-                    ? article.title.substring(0, article.title.length() - suffix.length()) : article.title);
+            title.setText(article.headline());
             publisher.setText(article.source);
             publisher.setTextColor(accent);
             String date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)

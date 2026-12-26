@@ -34,4 +34,10 @@ public class ArticleEntity {
         this.fetchedAt = fetchedAt;
         this.bookmarked = bookmarked;
     }
+
+    public String headline() {
+        String suffix = " - " + source;
+        return title.endsWith(suffix) && title.length() > suffix.length()
+                ? title.substring(0, title.length() - suffix.length()) : title;
+    }
 }

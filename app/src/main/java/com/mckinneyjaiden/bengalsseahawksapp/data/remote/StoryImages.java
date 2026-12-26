@@ -8,6 +8,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import java.io.IOException;
+import java.net.URI;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,24 +36,40 @@ final class StoryImages {
     }
 
     static void match(List<ArticleEntity> rows, Document page) {
-        Map<String, String> photos = new HashMap<>();
+        Map<String, String> byId = new HashMap<>();
+        Map<String, String> byTitle = new HashMap<>();
+        Map<String, Integer> counts = new HashMap<>();
+        for (ArticleEntity row : rows) counts.merge(row.headline(), 1, Integer::sum);
+
         for (Element story : page.select("article")) {
-            Element photo = story.selectFirst("figure img[src], img[src*=photos], img[src*=proxy]");
+            Element photo = story.selectFirst("figure img[src], img[src*=attachments], img[src*=proxy]");
             if (photo == null) continue;
             String url = photo.absUrl("src");
             if (!isPhoto(url)) continue;
-            for (Element link : story.select("a[href]")) {
-                String headline = link.text().trim();
-                if (!headline.isEmpty()) photos.merge(headline, url, (a, b) -> a.equals(b) ? a : "");
-            }
+            List<Element> links = story.select("a[href]").stream()
+                    .filter(link -> !link.text().trim().isEmpty())
+                    .collect(java.util.stream.Collectors.toList());
+            if (links.size() != 1) continue;
+            Element link = links.get(0);
+            String id = storyId(link.absUrl("href"));
+            if (id != null) byId.merge(id, url, (a, b) -> a.equals(b) ? a : "");
+            byTitle.merge(link.text().trim(), url, (a, b) -> "");
         }
         for (ArticleEntity row : rows) {
             if (row.imageUrl != null) continue;
-            String suffix = " - " + row.source;
-            String title = row.title.endsWith(suffix)
-                    ? row.title.substring(0, row.title.length() - suffix.length()) : row.title;
-            String candidate = photos.get(title);
+            String candidate = byId.get(storyId(row.url));
+            String title = row.headline();
+            if (candidate == null && counts.get(title) == 1) candidate = byTitle.get(title);
             if (isPhoto(candidate)) row.imageUrl = candidate;
         }
+    }
+
+    private static String storyId(String url) {
+        if (!ArticleLinks.isWebUrl(url)) return null;
+        URI uri = URI.create(url.trim());
+        if (!"news.google.com".equalsIgnoreCase(uri.getHost())) return null;
+        String path = uri.getPath();
+        if (!path.matches("/(rss/)?(articles|read)/[^/]+")) return null;
+        return path.substring(path.lastIndexOf('/') + 1);
     }
 }

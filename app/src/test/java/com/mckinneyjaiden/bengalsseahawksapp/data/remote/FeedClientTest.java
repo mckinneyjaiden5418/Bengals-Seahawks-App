@@ -54,4 +54,17 @@ public class FeedClientTest {
         assertEquals("https://example.org/photo.jpg", rows.get(1).imageUrl);
         assertEquals("https://example.org/1.jpg", rows.get(0).imageUrl);
     }
+
+    @Test public void sharedHeadlinesRequireMatchingGoogleStoryId() {
+        ArticleEntity first = new ArticleEntity("1", "https://news.google.com/rss/articles/one?x=1",
+                "BENGALS", "Final score - Paper", "Paper", 1, 2, false);
+        ArticleEntity second = new ArticleEntity("2", "https://news.google.com/rss/articles/two",
+                "BENGALS", "Final score - TV", "TV", 1, 2, false);
+        List<ArticleEntity> rows = java.util.Arrays.asList(first, second);
+        String card = "<article><a href='/read/one'>Final score</a>"
+                + "<figure><img src='/lead.jpg'></figure></article>";
+        StoryImages.match(rows, Jsoup.parse(card, "https://news.google.com"));
+        assertEquals("https://news.google.com/lead.jpg", first.imageUrl);
+        assertNull(second.imageUrl);
+    }
 }
