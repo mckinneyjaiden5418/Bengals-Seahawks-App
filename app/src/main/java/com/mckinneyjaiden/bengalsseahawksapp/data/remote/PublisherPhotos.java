@@ -116,9 +116,14 @@ public final class PublisherPhotos {
             for (String attr : new String[]{"data-srcset", "srcset", "data-src", "src"}) {
                 String value = tag.attr(attr).trim();
                 if (value.isEmpty()) continue;
-                String url = value.split("\\s+", 2)[0].replace("/t_lazy/", "/");
-                if (url.matches(".*[?&](w|width)=[0-9]{1,2}(&.*)?")) continue;
-                if (StoryImages.isPhoto(url)) return url;
+                // Split between candidates, not on commas inside an image CDN URL.
+                for (String candidate : value.split(",\\s*(?=https://)")) {
+                    String[] parts = candidate.trim().split("\\s+", 2);
+                    if (parts.length == 2 && parts[1].matches("[0-9]{1,2}w")) continue;
+                    String url = parts[0].replace("/t_lazy/", "/");
+                    if (url.matches(".*[?&](w|width)=[0-9]{1,2}(&.*)?")) continue;
+                    if (StoryImages.isPhoto(url)) return url;
+                }
             }
         }
         return null;

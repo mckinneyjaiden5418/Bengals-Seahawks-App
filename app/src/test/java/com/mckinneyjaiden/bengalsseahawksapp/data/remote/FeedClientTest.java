@@ -79,6 +79,8 @@ public class FeedClientTest {
                 + "<h2><a href='/news/1'>Team news</a></h2>"
                 + "<a href='/news/1'>Recap</a>"
                 + "<a href='/news/2'><img src='https://example.org/2.jpg'>Recap</a>"
+                + "<a href='/wide'><img srcset='https://example.org/photo?w=64 64w, "
+                + "https://example.org/photo?w=640 640w'>Wide</a>"
                 + "<a href='/profile'><img width='32' src='https://example.org/avatar.jpg'>Avatar</a>"
                 + "<a href='/news/3'><img src='http://example.org/3.jpg'>Unsafe</a>";
         java.util.Map<String, String> photos = PublisherPhotos.index(
@@ -89,5 +91,6 @@ public class FeedClientTest {
         assertEquals("", photos.get("recap"));
         assertNull(photos.get("unsafe"));
         assertNull(photos.get("avatar"));
+        assertEquals("https://example.org/photo?w=640", photos.get("wide"));
     }
 }
