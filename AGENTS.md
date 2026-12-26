@@ -54,4 +54,4 @@ physical-device check that remains to be performed.
    issues, rerun affected checks and request another review after substantive fixes.
    If unavailable, perform a separate self-review and disclose that limitation.
 4. Use [$pr-maintenance](.agents/skills/pr-maintenance/SKILL.md) for PR preparation,
-   CI checks and conflicts. Only publish or merge when authorized.
+   CI checks and conflicts. Follow the [PR template](.github/pull_request_template.md). Only publish or merge when authorized.
