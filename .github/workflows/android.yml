@@ -18,27 +18,26 @@ jobs:
       - name: Compare live RSS and search image markup
         run: |
           python - <<'PY'
-          import urllib.request as u, re, html,xml.etree.ElementTree as ET
-          for team in ['Cincinnati+Bengals','Seattle+Seahawks']:
-              q='search?q='+team+'&hl=en-US&gl=US&ceid=US:en'
-              root='https://news.google.com/'
-              def fetch(path):
-                  r=u.urlopen(root+path,timeout=10)
-                  data=r.read(5000000)
-                  print(team,path[:10],r.url[:95],len(data))
-                  return data
+          import urllib.request as u, re, html,xml.etree.ElementTree as ET, concurrent.futures as cf
+          def check(url):
               try:
-                  items=ET.fromstring(fetch('rss/'+q)).findall('.//item')[:50]
-                  print('rss',len(items),items[0].findtext('link')[:52],set(k.tag for i in items for k in i))
-                  page=fetch(q).decode()
-                  articles=re.findall('<article.*?</article>',page,re.S)
-                  print('count, first offset',len(articles),page.find('<article'))
-                  for a in articles[:2]:
-                      print('images',[(i[:160],i[-110:]) for i in re.findall('<img[^>]*>',a)])
-                      print('links',[(h[:34],html.unescape(t)[:50]) for h,t in re.findall('<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>',a,re.S)])
-                      print('text',re.sub('<[^>]+>',' ',a)[:230])
-                  print('title matches',sum(html.escape(i.findtext('title').rsplit(' - ',1)[0],quote=False) in page for i in items))
-              except Exception as e: print(str(e)[:130])
+                  r=u.urlopen(url,timeout=10)
+                  s=r.read(3500000).decode('utf8','replace')
+                  if 'news.google' in url:
+                      from collections import Counter
+                      it=ET.fromstring(s).findall('.//item')[:50]
+                      return 'rss '+url[37:55]+' '+str(Counter(i.findtext('source') for i in it))+' '+str([i.findtext('title')[:85] for i in it[:5]])
+                  links=re.findall(r'<a\b[^>]*>.*?</a>',s,re.S|re.I)
+                  cards=[a for a in links if '<img' in a and len(re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',a)).strip())>25]
+                  samp=next((v for v in cards if any(k in v for k in ['/news/','/video/','/videos/','/2026/'])),cards[0] if cards else '')
+                  return 'images '+url+' '+str(len(s))+' '+str(len(cards))+' '+re.sub(r'\s+',' ',samp)[:950]+' end '+re.sub(r'\s+',' ',samp)[-380:]
+              except Exception as e: return 'images '+url+' '+str(e)[:120]
+          sites=['https://news.google.com/rss/search?q='+t+'&hl=en-US&gl=US&ceid=US:en' for t in ['Cincinnati+Bengals','Seattle+Seahawks']]
+          sites+=['https://www.'+name+'.com/'+path for name in ['bengals','seahawks'] for path in ['','news/','video/']]
+          sites+=['https://www.nfl.com/teams/'+t+'/' for t in ['cincinnati-bengals','seattle-seahawks']]
+          sites+=['https://www.cincyjungle.com/','https://www.fieldgulls.com/','https://bengalswire.usatoday.com/','https://seahawkswire.usatoday.com/']
+          with cf.ThreadPoolExecutor(4) as pool:
+              for s in pool.map(check,sites): print(s)
           PY
 
   verify:
