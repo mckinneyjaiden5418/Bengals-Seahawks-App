@@ -22,6 +22,9 @@ public interface ArticleDao {
     @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, imageUrl), title = :title, source = :source, publishedAt = :publishedAt, fetchedAt = :fetchedAt WHERE id = :id")
     void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt, String imageUrl);
 
+    @Query("UPDATE articles SET imageUrl = :image WHERE id = :id AND title = :title AND source = :source AND imageUrl IS NULL")
+    void savePreview(String id, String title, String source, String image);
+
     @Query("UPDATE articles SET bookmarked = :bookmarked WHERE id = :id")
     void setBookmarked(String id, boolean bookmarked);
 

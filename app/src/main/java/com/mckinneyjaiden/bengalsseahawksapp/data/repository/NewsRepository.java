@@ -7,6 +7,7 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.data.remote.FeedClient;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
+import com.mckinneyjaiden.bengalsseahawksapp.data.remote.PublisherPhotos;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -17,6 +18,9 @@ public class NewsRepository {
     public interface RefreshCallback {
         void onComplete(String errorMessage);
     }
+
+    private static final ExecutorService previews = Executors.newSingleThreadExecutor();
+    private static final PublisherPhotos photos = new PublisherPhotos();
 
     private final ArticleDao articleDao;
     private final FeedClient feedClient;
@@ -40,12 +44,15 @@ public class NewsRepository {
             String error = null;
             try {
                 long fetchedAt = System.currentTimeMillis();
-                for (ArticleEntity article : feedClient.fetch(team)) {
+                List<ArticleEntity> rows = feedClient.fetch(team);
+                for (ArticleEntity article : rows) {
                     articleDao.insertIfNew(article);
                     articleDao.updateRemoteFields(article.id, article.title, article.source,
                             article.publishedAt, article.fetchedAt, article.imageUrl);
                 }
                 articleDao.deleteOldUnbookmarked(fetchedAt - CACHE_RETENTION_MS);
+                previews.execute(() -> photos.find(team, rows, (row, image) ->
+                        articleDao.savePreview(row.id, row.title, row.source, image)));
             } catch (Exception exception) {
                 error = exception.getMessage() == null
                         ? "Unable to refresh the feed." : exception.getMessage();

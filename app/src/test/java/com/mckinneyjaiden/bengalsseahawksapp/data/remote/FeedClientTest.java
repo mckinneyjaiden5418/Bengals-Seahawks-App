@@ -70,4 +70,22 @@ public class FeedClientTest {
                 Jsoup.parse(card, "https://news.google.com"));
         assertNull(second.imageUrl);
     }
+
+    @Test public void livePreviewProbe() throws Exception {
+        for (Team team : Team.values()) {
+            List<ArticleEntity> rows = new FeedClient().fetch(team);
+            new PublisherPhotos().find(team, rows, (row, url) -> {
+                try {
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                    conn.setConnectTimeout(4000);
+                    conn.setReadTimeout(4000);
+                    try (java.io.InputStream in = conn.getInputStream()) {
+                        java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
+                        System.out.println("preview-count " + team + " " + row.source + " " + (image == null ? conn.getContentType() : image.getWidth()+"x"+image.getHeight()));
+                    } finally { conn.disconnect(); }
+                } catch (Exception ex) { System.out.println("preview-count "+ex.getMessage()); }
+            });
+            System.out.println("preview-count " + team + " " + rows.stream().filter(row -> row.imageUrl!=null).count()+"/"+rows.size());
+        }
+    }
 }

@@ -1,0 +1,110 @@
+package com.mckinneyjaiden.bengalsseahawksapp.data.remote;
+
+import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
+import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
+
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
+
+/** One instance per preview worker. Cache only the headline index, never the HTML. */
+public final class PublisherPhotos {
+    private final Map<String, Map<String, String>> indexes = new HashMap<>();
+    private final Map<String, Long> checked = new HashMap<>();
+
+    public void find(Team team, List<ArticleEntity> rows, BiConsumer<ArticleEntity, String> save) {
+        boolean cin = team == Team.BENGALS;
+        String club = cin ? "Cincinnati Bengals" : "Seattle Seahawks";
+        String base = cin ? "https://www.bengals.com/" : "https://www.seahawks.com/";
+        lookup(rows, club, base, save);
+        lookup(rows, "NFL.com", "https://www.nfl.com/teams/"
+                + (cin ? "cincinnati-bengals/" : "seattle-seahawks/"), save);
+        lookup(rows, club, base + "news/", save);
+        lookup(rows, cin ? "Cincy Jungle" : "Field Gulls",
+                cin ? "https://www.cincyjungle.com/" : "https://www.fieldgulls.com/", save);
+    }
+
+    private void lookup(List<ArticleEntity> rows, String publisher, String url,
+                        BiConsumer<ArticleEntity, String> save) {
+        Map<String, ArticleEntity> needed = new HashMap<>();
+        for (ArticleEntity row : rows) {
+            if (!publisher.equalsIgnoreCase(row.source)) continue;
+            String key = normalize(row.headline());
+            if (key.isEmpty()) continue;
+            needed.put(key, needed.containsKey(key) || row.imageUrl != null ? null : row);
+        }
+        needed.values().removeIf(row -> row == null);
+        if (needed.isEmpty()) return;
+
+        long now = System.nanoTime();
+        Long last = checked.get(url);
+        if (last == null || now - last > TimeUnit.MINUTES.toNanos(5)) {
+            checked.put(url, now);
+            try {
+                Document page = Jsoup.connect(url).timeout(5000).maxBodySize(1_500_000)
+                        .userAgent("BengalsSeahawksNews/1.1").get();
+                indexes.put(url, index(page));
+            } catch (IOException | RuntimeException ignored) {
+                // An unavailable publisher must never prevent other previews or RSS updates.
+            }
+        }
+        Map<String, String> photos = indexes.get(url);
+        if (photos == null) return;
+        needed.forEach((key, row) -> {
+            String image = photos.get(key);
+            if (StoryImages.isPhoto(image)) {
+                row.imageUrl = image;
+                save.accept(row, image);
+            }
+        });
+    }
+
+    static Map<String, String> index(Document page) {
+        Map<String, String> photos = new HashMap<>();
+        Map<String, String> links = new HashMap<>();
+        Map<String, String> byUrl = new HashMap<>();
+        for (Element card : page.select("a[href]:has(img)")) {
+            String image = photo(card);
+            if (image != null) byUrl.putIfAbsent(card.absUrl("href"), image);
+        }
+        for (Element card : page.select("a[href]")) {
+            String link = card.absUrl("href");
+            if (link.isEmpty() || !byUrl.containsKey(link)) continue;
+            Element heading = card.selectFirst("h2,h3,h4");
+            String text = heading == null ? card.ownText() : heading.text();
+            for (String label : new String[]{card.attr("data-link_name"), card.attr("aria-label"), text}) {
+                String key = normalize(label);
+                if (key.isEmpty()) continue;
+                String prior = links.putIfAbsent(key, link);
+                // Two different stories with the same title have no safe match.
+                if (prior != null && !prior.equals(link)) photos.put(key, "");
+                else photos.putIfAbsent(key, byUrl.get(link));
+            }
+        }
+        return photos;
+    }
+
+    private static String photo(Element card) {
+        for (Element tag : card.select("picture source, img")) {
+            for (String attr : new String[]{"data-srcset", "srcset", "data-src", "src"}) {
+                String value = tag.attr(attr).trim();
+                if (value.isEmpty()) continue;
+                String url = value.split("\\s+", 2)[0].replace("/t_lazy/", "/");
+                if (StoryImages.isPhoto(url)) return url;
+            }
+        }
+        return null;
+    }
+
+    static String normalize(String value) {
+        return value.toLowerCase(Locale.US).replaceAll("[^\\p{L}\\p{N}]+", " ").trim();
+    }
+}

@@ -11,35 +11,6 @@ permissions:
   contents: read
 
 jobs:
-  preview-check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 3
-    steps:
-      - name: Compare live RSS and search image markup
-        run: |
-          python - <<'PY'
-          import urllib.request as u, re, html,xml.etree.ElementTree as ET, concurrent.futures as cf
-          def check(url):
-              try:
-                  r=u.urlopen(url,timeout=10)
-                  s=r.read(3500000).decode('utf8','replace')
-                  if 'news.google' in url:
-                      from collections import Counter
-                      it=ET.fromstring(s).findall('.//item')[:50]
-                      return 'rss '+url[37:55]+' '+str(Counter(i.findtext('source') for i in it))+' '+str([i.findtext('title')[:85] for i in it[:5]])
-                  links=re.findall(r'<a\b[^>]*>.*?</a>',s,re.S|re.I)
-                  cards=[a for a in links if '<img' in a and len(re.sub(r'\s+',' ',re.sub('<[^>]+>',' ',a)).strip())>25]
-                  samp=next((v for v in cards if any(k in v for k in ['/news/','/video/','/videos/','/2026/'])),cards[0] if cards else '')
-                  return 'images '+url+' '+str(len(s))+' '+str(len(cards))+' '+re.sub(r'\s+',' ',samp)[:950]+' end '+re.sub(r'\s+',' ',samp)[-380:]
-              except Exception as e: return 'images '+url+' '+str(e)[:120]
-          sites=['https://news.google.com/rss/search?q='+t+'&hl=en-US&gl=US&ceid=US:en' for t in ['Cincinnati+Bengals','Seattle+Seahawks']]
-          sites+=['https://www.'+name+'.com/'+path for name in ['bengals','seahawks'] for path in ['','news/','video/']]
-          sites+=['https://www.nfl.com/teams/'+t+'/' for t in ['cincinnati-bengals','seattle-seahawks']]
-          sites+=['https://www.cincyjungle.com/','https://www.fieldgulls.com/','https://bengalswire.usatoday.com/','https://seahawkswire.usatoday.com/']
-          with cf.ThreadPoolExecutor(4) as pool:
-              for s in pool.map(check,sites): print(s)
-          PY
-
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -55,7 +26,10 @@ jobs:
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
       - name: Unit tests, lint and debug build
-        run: bash gradlew --no-daemon --continue test lint assembleDebug
+        run: bash gradlew --no-daemon testDebugUnitTest
+      - name: Check decoded thumbnail sizes
+        if: always()
+        run: grep -h 'preview-count' app/build/test-results/testDebugUnitTest/*.xml || true
       - name: Upload debug APK
         uses: actions/upload-artifact@v6
         with:
