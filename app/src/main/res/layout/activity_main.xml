@@ -143,15 +143,6 @@
             android:minHeight="48dp"
             android:text="@string/all_sources"
             android:textColor="@color/ink" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/rumors"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/rumors"
-            android:textColor="@color/ink" />
     </LinearLayout>
 
     <ProgressBar

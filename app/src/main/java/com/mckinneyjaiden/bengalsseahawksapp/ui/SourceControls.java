@@ -1,27 +1,19 @@
 package com.mckinneyjaiden.bengalsseahawksapp.ui;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.CheckBox;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.snackbar.Snackbar;
 import com.mckinneyjaiden.bengalsseahawksapp.R;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -42,7 +34,6 @@ public final class SourceControls {
         prefs = activity.getSharedPreferences("sources", 0);
         sources = activity.findViewById(R.id.sources);
         sources.setOnClickListener(v -> publishers(team(), null));
-        activity.findViewById(R.id.rumors).setOnClickListener(v -> rumors(team(), null));
         model.getFilter().observe(activity, filter ->
                 activity.findViewById(R.id.source_bar).setVisibility(
                         filter == NewsViewModel.Filter.SAVED ? View.GONE : View.VISIBLE));
@@ -88,19 +79,17 @@ public final class SourceControls {
         Bundle draft = state == null ? null : state.getBundle("sourceDialog");
         if (draft == null) return;
         Team target = Team.valueOf(draft.getString("team"));
-        if (draft.getBoolean("rumors")) rumors(target, draft);
-        else publishers(target, draft);
+        publishers(target, draft);
     }
 
     public void close() {
         if (active != null) active.dismiss();
     }
 
-    private void track(AlertDialog dialog, Team team, boolean rumors, String[] options, Set<String> selected) {
+    private void track(AlertDialog dialog, Team team, String[] options, Set<String> selected) {
         active = dialog;
         pending = new Bundle();
         pending.putString("team", team.name());
-        pending.putBoolean("rumors", rumors);
         pending.putStringArray("options", options);
         pending.putStringArrayList("selected", new ArrayList<>(selected));
         dialog.setOnDismissListener(d -> {
@@ -136,54 +125,7 @@ public final class SourceControls {
                     render();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
-        track(dialog, team, false, domains, selected);
+        track(dialog, team, domains, selected);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!selected.isEmpty());
-    }
-
-    private void rumors(Team team, Bundle draft) {
-        String[] handles = Sources.reporters(team);
-        String key = "reporters_" + team;
-        Set<String> selected = draft == null
-                ? new HashSet<>(prefs.getStringSet(key, new HashSet<>(Arrays.asList(handles))))
-                : new HashSet<>(draft.getStringArrayList("selected"));
-        ScrollView scroll = new ScrollView(activity);
-        LinearLayout list = new LinearLayout(activity);
-        list.setOrientation(LinearLayout.VERTICAL);
-        int pad = Math.round(20 * activity.getResources().getDisplayMetrics().density);
-        list.setPadding(pad, pad / 2, pad, 0);
-        scroll.addView(list);
-        TextView note = new TextView(activity);
-        note.setText(R.string.rumor_note);
-        list.addView(note);
-        AlertDialog dialog = new AlertDialog.Builder(activity)
-                .setTitle(activity.getString(R.string.rumor_title, team.getDisplayName()))
-                .setView(scroll)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.open_x, (d, w) -> {
-                    prefs.edit().putStringSet(key, selected).apply();
-                    Uri search = Uri.parse("https://x.com/search").buildUpon()
-                            .appendQueryParameter("q", Sources.query(team, selected))
-                            .appendQueryParameter("f", "live").build();
-                    try {
-                        activity.startActivity(new Intent(Intent.ACTION_VIEW, search));
-                    } catch (ActivityNotFoundException e) {
-                        Snackbar.make(sources, R.string.x_unavailable, Snackbar.LENGTH_LONG).show();
-                    }
-                }).create();
-        for (String handle : handles) {
-            CheckBox box = new CheckBox(activity);
-            box.setText("@" + handle);
-            box.setMinHeight(Math.round(48 * activity.getResources().getDisplayMetrics().density));
-            box.setChecked(selected.contains(handle));
-            box.setOnCheckedChangeListener((v, on) -> {
-                if (on) selected.add(handle); else selected.remove(handle);
-                pending.putStringArrayList("selected", new ArrayList<>(selected));
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!Sources.query(team, selected).isEmpty());
-            });
-            list.addView(box);
-        }
-        track(dialog, team, true, handles, selected);
-        dialog.show();
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!Sources.query(team, selected).isEmpty());
     }
 }

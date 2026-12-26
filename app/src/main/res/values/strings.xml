@@ -24,10 +24,4 @@
     <string name="only_trusted">Trusted only</string>
     <string name="show_all">Show all</string>
     <string name="filtered_empty">No matching stories yet. Tap Trusted to change publishers or show all sources.</string>
-    <string name="rumors">Rumors on X ↗</string>
-    <string name="rumor_title">%1$s · Rumors on X</string>
-    <string name="rumor_note">Unverified posts may be inaccurate. Check with the team before treating a rumor as fact. Choose reporters to search on X. Sign-in may be required.</string>
-    <string name="open_x">Open X ↗</string>
-    <string name="x_unavailable">Could not open X. Check that a browser is installed.</string>
-    <string name="saved_rumor">Rumor · Unverified · %1$s</string>
 </resources>

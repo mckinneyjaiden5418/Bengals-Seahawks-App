@@ -38,14 +38,4 @@ public class SourcesTest {
         assertFalse(Sources.choices(Team.BENGALS, options, Collections.singletonList(story))
                 .contains("mobile.twitter.com"));
     }
-
-    @Test public void xSearchUsesOnlyChosenTeamReporters() {
-        Set<String> chosen = new java.util.HashSet<>();
-        chosen.add("Ben_Baby");
-        chosen.add("RapSheet");
-        chosen.add("unlisted");
-        assertEquals("(from:Ben_Baby OR from:RapSheet) Bengals", Sources.query(Team.BENGALS, chosen));
-        assertEquals("(from:RapSheet) Seahawks", Sources.query(Team.SEAHAWKS, chosen));
-        assertEquals("", Sources.query(Team.SEAHAWKS, Collections.emptySet()));
-    }
 }

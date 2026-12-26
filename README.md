@@ -14,7 +14,7 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
-## Sources and rumors
+## Trusted publishers
 
 On each team tab, tap **All sources** to choose publishers, then **Trusted only**.
 The default suggestions are the club, NFL, ESPN and a local newspaper. Other
@@ -25,10 +25,6 @@ Filtering happens locally on the same Google News results. It uses the exact RSS
 publisher host, ignoring a leading www. It does not verify claims or fetch every
 story on a publisher's site. Older cached rows without host data are visible in
 All sources and Saved. Refresh to populate domains for current stories.
-
-**Rumors on X** lets you select reporters for a team-specific Latest search.
-Posts may be inaccurate. The search opens externally and may require signing in.
-The app does not import posts, collect X credentials or send alerts.
 
 ## Appearance and photos
 

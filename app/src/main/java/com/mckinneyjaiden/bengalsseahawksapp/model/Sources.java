@@ -58,19 +58,4 @@ public final class Sources {
         result.addAll(extra);
         return result;
     }
-
-    public static String[] reporters(Team team) {
-        return new String[]{team == Team.BENGALS ? "Ben_Baby" : "BradyHenderson",
-                team == Team.BENGALS ? "JamesRapien" : "bcondotta", "AdamSchefter", "RapSheet"};
-    }
-
-    public static String query(Team team, Set<String> selected) {
-        StringBuilder accounts = new StringBuilder();
-        for (String handle : reporters(team)) {
-            if (!selected.contains(handle)) continue;
-            if (accounts.length() > 0) accounts.append(" OR ");
-            accounts.append("from:").append(handle);
-        }
-        return accounts.length() == 0 ? "" : "(" + accounts + ") " + team.getDisplayName();
-    }
 }
