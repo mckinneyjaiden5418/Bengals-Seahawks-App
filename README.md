@@ -81,8 +81,24 @@ The local APK is in `app/build/outputs/apk/debug/app-debug.apk`.
    team and headlines. Save a story, refresh, reopen offline and check Saved.
    Reconnect and open the link in your browser.
 
-The app fetches on launch, team selection and manual refresh. Background alerts
-and publisher selection are planned.
+## Background refresh and alerts
+
+Tap **Alerts** on either team tab. Choose 15, 30 or 60 minutes, check the teams
+that may notify you and tap **Apply**. Off is the initial setting. Leave both
+teams unchecked for silent refresh. **Test** sends a sample notification for the
+current tab without saving your edits. Android may ask for notification permission.
+A denial leaves the feed usable. Check notification permissions and each team's
+channel in Android settings if notifications are blocked.
+
+WorkManager checks both feeds when connected. Timing is approximate and can be
+delayed by battery restrictions. A background check loads RSS only. Opening a
+team still updates its photos. New stories are grouped by team and respect the
+current trusted publishers. Tap a notice to open that team's feed.
+
+Only stories first inserted by background refresh qualify. Stories already
+loaded in the foreground, undated items, items published before enabling the
+team and items over two hours old are skipped. A newer digest replaces the
+previous notification for that team. This is periodic polling, not live push.
 
 ## Architecture
 

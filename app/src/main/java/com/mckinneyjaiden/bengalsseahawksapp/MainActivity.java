@@ -33,7 +33,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
+import com.mckinneyjaiden.bengalsseahawksapp.alerts.AlertDialogFragment;
+import com.mckinneyjaiden.bengalsseahawksapp.alerts.NewsAlerts;
 import com.mckinneyjaiden.bengalsseahawksapp.model.ArticleLinks;
+import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.ArticleAdapter;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.NewsViewModel;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.SourceControls;
@@ -66,6 +69,15 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         articleList.setAdapter(adapter);
 
         MaterialButtonToggleGroup filters = findViewById(R.id.team_filters);
+        if (savedInstanceState == null &&
+                Team.SEAHAWKS.name().equals(getIntent().getStringExtra(NewsAlerts.EXTRA_TEAM))) {
+            viewModel.selectFilter(NewsViewModel.Filter.SEAHAWKS);
+        }
+        findViewById(R.id.alerts).setOnClickListener(v -> {
+            Team team = viewModel.getFilter().getValue() == NewsViewModel.Filter.SEAHAWKS
+                    ? Team.SEAHAWKS : Team.BENGALS;
+            AlertDialogFragment.forTeam(team).show(getSupportFragmentManager(), "alerts");
+        });
         NewsViewModel.Filter current = viewModel.getFilter().getValue();
         filters.check(current == NewsViewModel.Filter.SEAHAWKS ? R.id.filter_seahawks
                 : current == NewsViewModel.Filter.SAVED ? R.id.filter_saved : R.id.filter_bengals);
