@@ -13,6 +13,7 @@ import android.widget.AdapterView;
 import android.widget.CheckBox;
 import android.widget.Spinner;
 import android.widget.Toast;
+import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -28,6 +29,7 @@ import java.util.Collections;
 public class AlertDialogFragment extends DialogFragment {
     private static final int[] MINUTES = {0, 15, 30, 60};
     private boolean testing;
+    private String blocked;
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
             new ActivityResultContracts.RequestPermission(), granted -> finishAction(granted));
 
@@ -42,12 +44,20 @@ public class AlertDialogFragment extends DialogFragment {
     @Override public void onSaveInstanceState(@NonNull Bundle out) {
         super.onSaveInstanceState(out);
         out.putBoolean("testing", testing);
+        out.putString("blocked", blocked);
     }
 
     @NonNull @Override public Dialog onCreateDialog(Bundle saved) {
         testing = saved != null && saved.getBoolean("testing");
         View view = getLayoutInflater().inflate(R.layout.dialog_alerts, null);
         SharedPreferences prefs = NewsWorker.prefs(requireContext());
+        blocked = saved == null ? null : saved.getString("blocked");
+        view.findViewById(R.id.notification_settings).setOnClickListener(v -> {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.parse("package:" + requireContext().getPackageName()));
+            startActivity(intent);
+        });
+        showBlocked(view);
         Spinner interval = view.findViewById(R.id.interval);
         CheckBox cin = view.findViewById(R.id.notify_bengals);
         CheckBox sea = view.findViewById(R.id.notify_seahawks);
@@ -75,7 +85,10 @@ public class AlertDialogFragment extends DialogFragment {
                 int selected = MINUTES[interval.getSelectedItemPosition()];
                 NewsWorker.configure(requireContext(), selected, cin.isChecked(), sea.isChecked());
                 if (selected != 0 && (cin.isChecked() || sea.isChecked())) request(false);
-                else finishAction(true);
+                else {
+                    testing = false;
+                    finishAction(true);
+                }
             });
         });
         return dialog;
@@ -91,20 +104,35 @@ public class AlertDialogFragment extends DialogFragment {
         }
     }
 
+    private void showBlocked(View root) {
+        TextView reason = root.findViewById(R.id.blocked_reason);
+        reason.setText(blocked);
+        reason.setVisibility(blocked == null ? View.GONE : View.VISIBLE);
+        root.findViewById(R.id.notification_settings).setVisibility(blocked == null ? View.GONE : View.VISIBLE);
+    }
+
     private void finishAction(boolean granted) {
-        if (!isAdded()) return;
-        Team team = Team.valueOf(requireArguments().getString("team"));
-        if (!granted || (testing && !NewsAlerts.post(requireContext(), team, Collections.emptyList()))) {
-            new AlertDialog.Builder(requireContext()).setMessage(R.string.alerts_blocked)
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setPositiveButton(R.string.settings, (d, w) -> {
-                        Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                                android.net.Uri.parse("package:" + requireContext().getPackageName()));
-                        startActivity(intent);
-                    }).show();
-        } else if (!testing) {
-            Toast.makeText(requireContext(), R.string.alerts_saved, Toast.LENGTH_SHORT).show();
+        if (!isAdded() || getDialog() == null) return;
+        StringBuilder denied = new StringBuilder();
+        if (testing) {
+            Team team = Team.valueOf(requireArguments().getString("team"));
+            if (!granted || !NewsAlerts.post(requireContext(), team, Collections.emptyList())) {
+                denied.append(team.getDisplayName());
+            }
+        } else {
+            for (Team team : Team.values()) {
+                if (NewsWorker.prefs(requireContext()).contains(team.name())
+                        && (!granted || !NewsAlerts.available(requireContext(), team))) {
+                    if (denied.length() > 0) denied.append(", ");
+                    denied.append(team.getDisplayName());
+                }
+            }
         }
-        if (!testing) dismiss();
+        blocked = denied.length() == 0 ? null : getString(R.string.alerts_blocked, denied.toString());
+        showBlocked(requireDialog().getWindow().getDecorView());
+        if (blocked == null && !testing) {
+            Toast.makeText(requireContext(), R.string.alerts_saved, Toast.LENGTH_SHORT).show();
+            dismiss();
+        }
     }
 }

@@ -27,8 +27,7 @@ public final class NewsAlerts {
         context.getSystemService(NotificationManager.class).cancel(team.ordinal() + 1);
     }
 
-    // An empty batch is used only for the explicit Test button.
-    static boolean post(Context context, Team team, List<ArticleEntity> rows) {
+    static boolean available(Context context, Team team) {
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         String channel = "news." + team.name();
         String name = team.getDisplayName();
@@ -42,6 +41,15 @@ public final class NewsAlerts {
         if (!manager.areNotificationsEnabled()) return false;
         if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                 != PackageManager.PERMISSION_GRANTED) return false;
+        return true;
+    }
+
+    // An empty batch is used only for the explicit Test button.
+    static boolean post(Context context, Team team, List<ArticleEntity> rows) {
+        if (!available(context, team)) return false;
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        String channel = "news." + team.name();
+        String name = team.getDisplayName();
         boolean test = rows.isEmpty();
         int id = team.ordinal() + (test ? 101 : 1);
         Intent target = new Intent(context, MainActivity.class).putExtra(EXTRA_TEAM, team.name())
@@ -64,6 +72,8 @@ public final class NewsAlerts {
             }
             alert.setStyle(digest);
         }
+        if (Build.VERSION.SDK_INT >= 33 && context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) return false;
         try {
             manager.notify(id, alert.build());
             return true;

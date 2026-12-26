@@ -37,7 +37,7 @@
     <string name="test_alert">Test</string>
     <string name="test_title">%1$s · Test alert</string>
     <string name="test_text">Notifications are working. Tap to open the team feed.</string>
-    <string name="alerts_blocked">Notifications are blocked. Allow them in Android settings.</string>
+    <string name="alerts_blocked">Notifications blocked for %1$s. Check Android settings.</string>
     <string name="settings">Settings</string>
     <string name="alerts_saved">Background refresh settings saved.</string>
     <string name="story_title">%1$s · %2$s</string>
