@@ -14,8 +14,8 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.1.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,6 +45,8 @@ dependencies {
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
     implementation(libs.material)
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("org.jsoup:jsoup:1.18.3")
     testImplementation(libs.junit)
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     androidTestImplementation(libs.espresso.core)

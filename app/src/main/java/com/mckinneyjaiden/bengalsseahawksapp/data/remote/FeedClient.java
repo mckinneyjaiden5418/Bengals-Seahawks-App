@@ -59,6 +59,7 @@ public class FeedClient {
         String link = "";
         String source = "";
         String published = "";
+        String image = null;
         boolean inItem = false;
         int event = parser.getEventType();
 
@@ -67,6 +68,7 @@ public class FeedClient {
                 String name = parser.getName();
                 if ("item".equalsIgnoreCase(name)) {
                     inItem = true;
+                    image = null;
                     title = link = source = published = "";
                 } else if (inItem && "title".equalsIgnoreCase(name)) {
                     title = safeNextText(parser);
@@ -74,16 +76,29 @@ public class FeedClient {
                     link = safeNextText(parser);
                 } else if (inItem && "source".equalsIgnoreCase(name)) {
                     source = safeNextText(parser);
+                } else if (inItem && image == null && ("media:thumbnail".equals(name)
+                        || "media:content".equals(name) || "enclosure".equals(name))) {
+                    String type = parser.getAttributeValue(null, "type");
+                    String medium = parser.getAttributeValue(null, "medium");
+                    String candidate = parser.getAttributeValue(null, "url");
+                    if ((type == null || type.startsWith("image/"))
+                            && (medium == null || "image".equals(medium))
+                            && (!"enclosure".equals(name) || type != null)
+                            && StoryImages.isPhoto(candidate)) {
+                        image = candidate;
+                    }
                 } else if (inItem && "pubDate".equalsIgnoreCase(name)) {
                     published = safeNextText(parser);
                 }
             } else if (event == XmlPullParser.END_TAG && "item".equalsIgnoreCase(parser.getName())) {
                 inItem = false;
                 if (!title.trim().isEmpty() && ArticleLinks.isWebUrl(link)) {
-                    articles.add(new ArticleEntity(
+                    ArticleEntity row = new ArticleEntity(
                             team.name() + "|" + link.trim(), link.trim(), team.name(), title.trim(),
                             source.trim().isEmpty() ? "Unknown source" : source.trim(),
-                            parseDate(published, fetchedAt), fetchedAt, false));
+                            parseDate(published, fetchedAt), fetchedAt, false);
+                    row.imageUrl = image;
+                    articles.add(row);
                 }
             }
             event = parser.next();
