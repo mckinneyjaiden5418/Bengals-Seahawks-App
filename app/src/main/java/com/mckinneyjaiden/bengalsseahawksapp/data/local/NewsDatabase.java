@@ -9,7 +9,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {ArticleEntity.class}, version = 2, exportSchema = false)
+@Database(entities = {ArticleEntity.class}, version = 3, exportSchema = false)
 public abstract class NewsDatabase extends RoomDatabase {
     private static volatile NewsDatabase instance;
 
@@ -27,6 +27,11 @@ public abstract class NewsDatabase extends RoomDatabase {
                         @Override
                         public void migrate(@NonNull SupportSQLiteDatabase db) {
                             db.execSQL("ALTER TABLE articles ADD COLUMN imageUrl TEXT");
+                        }
+                    }, new Migration(2, 3) {
+                        @Override
+                        public void migrate(@NonNull SupportSQLiteDatabase db) {
+                            db.execSQL("ALTER TABLE articles ADD COLUMN publisherHost TEXT");
                         }
                     }).build();
                 }

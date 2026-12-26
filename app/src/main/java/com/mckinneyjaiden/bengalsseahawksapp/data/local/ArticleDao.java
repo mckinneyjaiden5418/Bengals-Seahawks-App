@@ -21,9 +21,10 @@ public interface ArticleDao {
 
     @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, "
             + "CASE WHEN title = :title AND source = :source THEN imageUrl END), "
-            + "title = :title, source = :source, publishedAt = :publishedAt, "
+            + "title = :title, source = :source, publisherHost = :publisherHost, publishedAt = :publishedAt, "
             + "fetchedAt = :fetchedAt WHERE id = :id")
-    void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt, String imageUrl);
+    void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt,
+                            String imageUrl, String publisherHost);
 
     // Only the refresh that observed a missing RSS photo may replace a cached preview.
     @Query("UPDATE articles SET imageUrl = :image WHERE id = :id AND title = :title "

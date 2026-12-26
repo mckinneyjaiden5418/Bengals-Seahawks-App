@@ -48,7 +48,7 @@ public class NewsRepository {
                 for (ArticleEntity article : rows) {
                     articleDao.insertIfNew(article);
                     articleDao.updateRemoteFields(article.id, article.title, article.source,
-                            article.publishedAt, article.fetchedAt, article.imageUrl);
+                            article.publishedAt, article.fetchedAt, article.imageUrl, article.publisherHost);
                 }
                 articleDao.deleteOldUnbookmarked(fetchedAt - CACHE_RETENTION_MS);
                 previews.execute(() -> photos.find(team, rows, (row, image) ->

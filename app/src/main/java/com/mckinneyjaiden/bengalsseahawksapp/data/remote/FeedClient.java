@@ -7,6 +7,8 @@ import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserFactory;
 
+import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -60,6 +62,7 @@ public class FeedClient {
         String source = "";
         String published = "";
         String image = null;
+        String publisherHost = null;
         boolean inItem = false;
         int event = parser.getEventType();
 
@@ -69,12 +72,14 @@ public class FeedClient {
                 if ("item".equalsIgnoreCase(name)) {
                     inItem = true;
                     image = null;
+                    publisherHost = null;
                     title = link = source = published = "";
                 } else if (inItem && "title".equalsIgnoreCase(name)) {
                     title = safeNextText(parser);
                 } else if (inItem && "link".equalsIgnoreCase(name)) {
                     link = safeNextText(parser);
                 } else if (inItem && "source".equalsIgnoreCase(name)) {
+                    publisherHost = Sources.host(parser.getAttributeValue(null, "url"));
                     source = safeNextText(parser);
                 } else if (inItem && image == null && ("media:thumbnail".equals(name)
                         || "media:content".equals(name) || "enclosure".equals(name))) {
@@ -98,6 +103,7 @@ public class FeedClient {
                             source.trim().isEmpty() ? "Unknown source" : source.trim(),
                             parseDate(published, fetchedAt), fetchedAt, false);
                     row.imageUrl = image;
+                    row.publisherHost = publisherHost;
                     articles.add(row);
                 }
             }

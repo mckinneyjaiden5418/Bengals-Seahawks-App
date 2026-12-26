@@ -14,6 +14,18 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
+## Trusted publishers
+
+On each team tab, tap **All sources** to choose publishers, then **Trusted only**.
+The default suggestions are the club, NFL, ESPN and a local newspaper. Other
+domains appear as stories arrive. **Show all** restores the broad feed without
+forgetting the last trusted list. Saved ignores both teams' filters.
+
+Filtering happens locally on the same Google News results. It uses the exact RSS
+publisher host, ignoring a leading www. It does not verify claims or fetch every
+story on a publisher's site. Older cached rows without host data are visible in
+All sources and Saved. Refresh to populate domains for current stories.
+
 ## Appearance and photos
 
 Tap the half-filled circle beside Refresh. Choose Follow device, Light or Dark,

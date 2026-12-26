@@ -18,4 +18,10 @@
     <string name="city_sea">Seattle</string>
     <string name="library">Reading list</string>
     <string name="apply">Apply</string>
+    <string name="all_sources">All sources  ▾</string>
+    <string name="trusted_count">Trusted (%1$d)  ▾</string>
+    <string name="trusted_title">%1$s · Trusted publishers</string>
+    <string name="only_trusted">Trusted only</string>
+    <string name="show_all">Show all</string>
+    <string name="filtered_empty">No matching stories yet. Tap Trusted to change publishers or show all sources.</string>
 </resources>
