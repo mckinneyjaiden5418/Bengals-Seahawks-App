@@ -11,6 +11,36 @@ permissions:
   contents: read
 
 jobs:
+  preview-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Compare live RSS and search image markup
+        run: |
+          python - <<'PY'
+          import urllib.request as u, re, html,xml.etree.ElementTree as ET
+          for team in ['Cincinnati+Bengals','Seattle+Seahawks']:
+              q='search?q='+team+'&hl=en-US&gl=US&ceid=US:en'
+              root='https://news.google.com/'
+              def fetch(path):
+                  r=u.urlopen(root+path,timeout=10)
+                  data=r.read(5000000)
+                  print(team,path[:10],r.url[:95],len(data))
+                  return data
+              try:
+                  items=ET.fromstring(fetch('rss/'+q)).findall('.//item')[:50]
+                  print('rss',len(items),items[0].findtext('link')[:52],set(k.tag for i in items for k in i))
+                  page=fetch(q).decode()
+                  articles=re.findall('<article.*?</article>',page,re.S)
+                  print('count, first offset',len(articles),page.find('<article'))
+                  for a in articles[:2]:
+                      print('images',[(i[:160],i[-110:]) for i in re.findall('<img[^>]*>',a)])
+                      print('links',[(h[:34],html.unescape(t)[:50]) for h,t in re.findall('<a [^>]*href="([^"]+)"[^>]*>(.*?)</a>',a,re.S)])
+                      print('text',re.sub('<[^>]+>',' ',a)[:230])
+                  print('title matches',sum(html.escape(i.findtext('title').rsplit(' - ',1)[0],quote=False) in page for i in items))
+              except Exception as e: print(str(e)[:130])
+          PY
+
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 25
