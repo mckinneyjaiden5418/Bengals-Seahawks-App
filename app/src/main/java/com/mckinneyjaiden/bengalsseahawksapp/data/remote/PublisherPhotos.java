@@ -111,10 +111,13 @@ public final class PublisherPhotos {
 
     private static String photo(Element card) {
         for (Element tag : card.select("picture source, img")) {
+            String width = tag.attr("width");
+            if (width.matches("[0-9]{1,3}") && Integer.parseInt(width) < 128) continue;
             for (String attr : new String[]{"data-srcset", "srcset", "data-src", "src"}) {
                 String value = tag.attr(attr).trim();
                 if (value.isEmpty()) continue;
                 String url = value.split("\\s+", 2)[0].replace("/t_lazy/", "/");
+                if (url.matches(".*[?&](w|width)=[0-9]{1,2}(&.*)?")) continue;
                 if (StoryImages.isPhoto(url)) return url;
             }
         }

@@ -52,7 +52,7 @@ public class NewsRepository {
                 }
                 articleDao.deleteOldUnbookmarked(fetchedAt - CACHE_RETENTION_MS);
                 previews.execute(() -> photos.find(team, rows, (row, image) ->
-                        articleDao.savePreview(row.id, row.title, row.source, image)));
+                        articleDao.savePreview(row.id, row.title, row.source, row.fetchedAt, image)));
             } catch (Exception exception) {
                 error = exception.getMessage() == null
                         ? "Unable to refresh the feed." : exception.getMessage();

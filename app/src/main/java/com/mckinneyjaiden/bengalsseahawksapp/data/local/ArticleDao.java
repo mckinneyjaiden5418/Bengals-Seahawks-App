@@ -19,11 +19,16 @@ public interface ArticleDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     long insertIfNew(ArticleEntity article);
 
-    @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, imageUrl), title = :title, source = :source, publishedAt = :publishedAt, fetchedAt = :fetchedAt WHERE id = :id")
+    @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, "
+            + "CASE WHEN title = :title AND source = :source THEN imageUrl END), "
+            + "title = :title, source = :source, publishedAt = :publishedAt, "
+            + "fetchedAt = :fetchedAt WHERE id = :id")
     void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt, String imageUrl);
 
-    @Query("UPDATE articles SET imageUrl = :image WHERE id = :id AND title = :title AND source = :source AND imageUrl IS NULL")
-    void savePreview(String id, String title, String source, String image);
+    // Only the refresh that observed a missing RSS photo may replace a cached preview.
+    @Query("UPDATE articles SET imageUrl = :image WHERE id = :id AND title = :title "
+            + "AND source = :source AND fetchedAt = :fetchedAt AND imageUrl IS NOT :image")
+    void savePreview(String id, String title, String source, long fetchedAt, String image);
 
     @Query("UPDATE articles SET bookmarked = :bookmarked WHERE id = :id")
     void setBookmarked(String id, boolean bookmarked);

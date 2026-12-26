@@ -100,10 +100,15 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             Glide.with(itemView).clear(photo);
             photo.setVisibility(View.GONE);
             if (article.imageUrl != null) {
-                Glide.with(itemView).load(article.imageUrl).override(960, 540).centerCrop()
+                Glide.with(itemView).load(article.imageUrl).override(960, 540)
+                        .dontTransform()
+                        .downsample(com.bumptech.glide.load.resource.bitmap.DownsampleStrategy.CENTER_INSIDE)
                         .dontAnimate().into(new DrawableImageViewTarget(photo) {
                             @Override
                             protected void setResource(Drawable drawable) {
+                                if (drawable != null && drawable.getIntrinsicWidth() < 128) {
+                                    drawable = null;
+                                }
                                 super.setResource(drawable);
                                 photo.setVisibility(drawable == null ? View.GONE : View.VISIBLE);
                             }
