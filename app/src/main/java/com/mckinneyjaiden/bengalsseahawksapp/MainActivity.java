@@ -40,6 +40,7 @@ import com.mckinneyjaiden.bengalsseahawksapp.ui.SourceControls;
 
 
 public class MainActivity extends AppCompatActivity implements ArticleAdapter.Listener {
+    private SourceControls sourceControls;
     private SharedPreferences appearance;
     private ArticleAdapter adapter;
     private NewsViewModel viewModel;
@@ -85,7 +86,8 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         });
         refreshButton.setOnClickListener(view -> viewModel.refresh());
 
-        new SourceControls(this, viewModel, adapter);
+        sourceControls = new SourceControls(this, viewModel, adapter);
+        sourceControls.restore(savedInstanceState);
         viewModel.getRefreshing().observe(this, refreshing -> {
             boolean active = Boolean.TRUE.equals(refreshing);
             loading.setVisibility(active ? View.VISIBLE : View.GONE);
@@ -126,6 +128,18 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return insets;
         });
+    }
+
+    @Override
+    protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        sourceControls.saveState(outState);
+        super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onDestroy() {
+        sourceControls.close();
+        super.onDestroy();
     }
 
     private void showAppearance() {

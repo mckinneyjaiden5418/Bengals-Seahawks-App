@@ -19,6 +19,7 @@ public final class Sources {
         URI uri = URI.create(url.trim());
         if (uri.getUserInfo() != null) return null;
         String domain = uri.getHost().toLowerCase(Locale.US);
+        if (domain.endsWith(".")) domain = domain.substring(0, domain.length() - 1);
         return domain.startsWith("www.") ? domain.substring(4) : domain;
     }
 

@@ -29,7 +29,10 @@ public class SourcesTest {
                 Collections.singletonList(story));
         assertTrue(options.contains("former.example"));
         assertTrue(options.contains("paper.example"));
-        story.publisherHost = "mobile.twitter.com";
+        story.publisherHost = Sources.host("https://www.x.com./");
+        assertTrue(Sources.social(story));
+        story.publisherHost = Sources.host("https://mobile.twitter.com./");
+        assertEquals("mobile.twitter.com", story.publisherHost);
         assertFalse(Sources.visible(story, false, false, options));
         assertTrue(Sources.visible(story, true, true, options));
         assertFalse(Sources.choices(Team.BENGALS, options, Collections.singletonList(story))

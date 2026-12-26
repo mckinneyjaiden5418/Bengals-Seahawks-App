@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.Bundle;
 import android.view.View;
 import android.widget.CheckBox;
 import android.widget.LinearLayout;
@@ -31,6 +32,8 @@ public final class SourceControls {
     private final NewsViewModel model;
     private final ArticleAdapter adapter;
     private final TextView sources;
+    private AlertDialog active;
+    private Bundle pending;
 
     public SourceControls(AppCompatActivity activity, NewsViewModel model, ArticleAdapter adapter) {
         this.activity = activity;
@@ -38,8 +41,8 @@ public final class SourceControls {
         this.adapter = adapter;
         prefs = activity.getSharedPreferences("sources", 0);
         sources = activity.findViewById(R.id.sources);
-        sources.setOnClickListener(v -> publishers(team()));
-        activity.findViewById(R.id.rumors).setOnClickListener(v -> rumors(team()));
+        sources.setOnClickListener(v -> publishers(team(), null));
+        activity.findViewById(R.id.rumors).setOnClickListener(v -> rumors(team(), null));
         model.getFilter().observe(activity, filter ->
                 activity.findViewById(R.id.source_bar).setVisibility(
                         filter == NewsViewModel.Filter.SAVED ? View.GONE : View.VISIBLE));
@@ -77,16 +80,50 @@ public final class SourceControls {
         activity.findViewById(R.id.article_list).setVisibility(visible.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
-    private void publishers(Team team) {
-        Set<String> selected = choices(team);
-        String[] domains = Sources.choices(team, selected, model.getArticles().getValue())
-                .toArray(new String[0]);
+    public void saveState(Bundle out) {
+        if (pending != null) out.putBundle("sourceDialog", new Bundle(pending));
+    }
+
+    public void restore(Bundle state) {
+        Bundle draft = state == null ? null : state.getBundle("sourceDialog");
+        if (draft == null) return;
+        Team target = Team.valueOf(draft.getString("team"));
+        if (draft.getBoolean("rumors")) rumors(target, draft);
+        else publishers(target, draft);
+    }
+
+    public void close() {
+        if (active != null) active.dismiss();
+    }
+
+    private void track(AlertDialog dialog, Team team, boolean rumors, String[] options, Set<String> selected) {
+        active = dialog;
+        pending = new Bundle();
+        pending.putString("team", team.name());
+        pending.putBoolean("rumors", rumors);
+        pending.putStringArray("options", options);
+        pending.putStringArrayList("selected", new ArrayList<>(selected));
+        dialog.setOnDismissListener(d -> {
+            if (active == dialog) {
+                active = null;
+                pending = null;
+            }
+        });
+    }
+
+    private void publishers(Team team, Bundle draft) {
+        Set<String> selected = draft == null ? choices(team)
+                : new HashSet<>(draft.getStringArrayList("selected"));
+        String[] domains = draft == null
+                ? Sources.choices(team, selected, model.getArticles().getValue()).toArray(new String[0])
+                : draft.getStringArray("options");
         boolean[] checked = new boolean[domains.length];
         for (int i = 0; i < domains.length; i++) checked[i] = selected.contains(domains[i]);
         AlertDialog dialog = new AlertDialog.Builder(activity)
                 .setTitle(activity.getString(R.string.trusted_title, team.getDisplayName()))
                 .setMultiChoiceItems(domains, checked, (d, i, on) -> {
                     if (on) selected.add(domains[i]); else selected.remove(domains[i]);
+                    pending.putStringArrayList("selected", new ArrayList<>(selected));
                     ((AlertDialog) d).getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!selected.isEmpty());
                 })
                 .setPositiveButton(R.string.only_trusted, (d, w) -> {
@@ -99,13 +136,16 @@ public final class SourceControls {
                     render();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
+        track(dialog, team, false, domains, selected);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!selected.isEmpty());
     }
 
-    private void rumors(Team team) {
+    private void rumors(Team team, Bundle draft) {
         String[] handles = Sources.reporters(team);
         String key = "reporters_" + team;
-        Set<String> selected = new HashSet<>(prefs.getStringSet(key, new HashSet<>(Arrays.asList(handles))));
+        Set<String> selected = draft == null
+                ? new HashSet<>(prefs.getStringSet(key, new HashSet<>(Arrays.asList(handles))))
+                : new HashSet<>(draft.getStringArrayList("selected"));
         ScrollView scroll = new ScrollView(activity);
         LinearLayout list = new LinearLayout(activity);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -137,10 +177,12 @@ public final class SourceControls {
             box.setChecked(selected.contains(handle));
             box.setOnCheckedChangeListener((v, on) -> {
                 if (on) selected.add(handle); else selected.remove(handle);
+                pending.putStringArrayList("selected", new ArrayList<>(selected));
                 dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!Sources.query(team, selected).isEmpty());
             });
             list.addView(box);
         }
+        track(dialog, team, true, handles, selected);
         dialog.show();
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(!Sources.query(team, selected).isEmpty());
     }
