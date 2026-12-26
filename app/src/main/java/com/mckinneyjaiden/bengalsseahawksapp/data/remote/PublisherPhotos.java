@@ -30,6 +30,23 @@ public final class PublisherPhotos {
         lookup(rows, club, base + "news/", save);
         lookup(rows, cin ? "Cincy Jungle" : "Field Gulls",
                 cin ? "https://www.cincyjungle.com/" : "https://www.fieldgulls.com/", save);
+
+        // Keep the secondary Google lookup off the refresh path too.
+        String search = "https://news.google.com/search?q="
+                + club.replace(" ", "+") + "&hl=en-US&gl=US&ceid=US:en";
+        long now = System.nanoTime();
+        Long last = checked.get(search);
+        if (last == null || now - last > TimeUnit.MINUTES.toNanos(5)) {
+            checked.put(search, now);
+            List<ArticleEntity> missing = new java.util.ArrayList<>();
+            for (ArticleEntity row : rows) if (row.imageUrl == null) missing.add(row);
+            if (!missing.isEmpty()) {
+                StoryImages.fillMissing(rows, search);
+                for (ArticleEntity row : missing) {
+                    if (row.imageUrl != null) save.accept(row, row.imageUrl);
+                }
+            }
+        }
     }
 
     private void lookup(List<ArticleEntity> rows, String publisher, String url,

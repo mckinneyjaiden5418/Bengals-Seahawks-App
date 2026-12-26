@@ -20,10 +20,11 @@ Tap the half-filled circle beside Refresh. Choose Follow device, Light or Dark,
 toggle team colors independently and tap Apply. Saved always uses neutral colors.
 Team logos load from ESPN's CDN. The first load needs a network connection.
 
-Photos come from RSS image metadata or one optional Google News search-page
-request per refresh when images are missing. The app looks for a matching
-headline and skips conflicting matches. Google may omit thumbnails or change
-its markup. Cards remain readable without photos. Glide caches loaded images
+RSS images take priority. After headlines load, a separate worker checks the
+relevant club homepage and news index, NFL team page, and Cincy Jungle or
+Field Gulls for matching publisher headlines. It also tries Google News for
+remaining previews. Each page is checked at most once every five minutes
+per app process. Publisher markup, rate limits and missing photos affect coverage. Cards remain readable without photos. Glide caches loaded images
 and Room preserves image URLs alongside bookmarks through the v1 to v2 upgrade.
 
 ## Screenshots

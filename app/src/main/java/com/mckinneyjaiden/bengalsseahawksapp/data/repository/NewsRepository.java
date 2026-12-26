@@ -6,8 +6,8 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleDao;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.data.remote.FeedClient;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
-
 import com.mckinneyjaiden.bengalsseahawksapp.data.remote.PublisherPhotos;
+
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;

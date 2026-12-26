@@ -71,6 +71,24 @@ public class FeedClientTest {
         assertNull(second.imageUrl);
     }
 
+    @Test public void publisherIndexResolvesLazyPhotosAndSeparateLinksWithoutGuessing() {
+        String cards = "<a href='/video/a' data-link_name='Burrow’s TD!'>"
+                + "<picture><source data-srcset='https://static.clubs.nfl.com/t_lazy/a.jpg 1x, "
+                + "https://static.clubs.nfl.com/t_lazy/a2.jpg 2x'><img src='data:blank'></picture></a>"
+                + "<a href='/news/1'><img src='https://example.org/1.jpg'></a>"
+                + "<h2><a href='/news/1'>Team news</a></h2>"
+                + "<a href='/news/1'>Recap</a>"
+                + "<a href='/news/2'><img src='https://example.org/2.jpg'>Recap</a>"
+                + "<a href='/news/3'><img src='http://example.org/3.jpg'>Unsafe</a>";
+        java.util.Map<String, String> photos = PublisherPhotos.index(
+                Jsoup.parse(cards, "https://example.org"));
+        assertEquals("https://static.clubs.nfl.com/a.jpg",
+                photos.get(PublisherPhotos.normalize("Burrow's TD")));
+        assertEquals("https://example.org/1.jpg", photos.get("team news"));
+        assertEquals("", photos.get("recap"));
+        assertNull(photos.get("unsafe"));
+    }
+
     @Test public void livePreviewProbe() throws Exception {
         for (Team team : Team.values()) {
             List<ArticleEntity> rows = new FeedClient().fetch(team);
@@ -80,8 +98,8 @@ public class FeedClientTest {
                     conn.setConnectTimeout(4000);
                     conn.setReadTimeout(4000);
                     try (java.io.InputStream in = conn.getInputStream()) {
-                        java.awt.image.BufferedImage image = javax.imageio.ImageIO.read(in);
-                        System.out.println("preview-count " + team + " " + row.source + " " + (image == null ? conn.getContentType() : image.getWidth()+"x"+image.getHeight()));
+                        Object image = Class.forName("javax.imageio.ImageIO").getMethod("read", java.io.InputStream.class).invoke(null,in);
+                        System.out.println("preview-count " + team + " " + row.source + " " + (image == null ? conn.getContentType() : image.getClass().getMethod("getWidth").invoke(image)+"x"+image.getClass().getMethod("getHeight").invoke(image)));
                     } finally { conn.disconnect(); }
                 } catch (Exception ex) { System.out.println("preview-count "+ex.getMessage()); }
             });

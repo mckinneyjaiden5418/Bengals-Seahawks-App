@@ -42,9 +42,7 @@ public class FeedClient {
                 throw new IOException("News service returned HTTP " + responseCode);
             }
             try (InputStream input = new BufferedInputStream(connection.getInputStream())) {
-                List<ArticleEntity> rows = parse(input, team, System.currentTimeMillis());
-                StoryImages.fillMissing(rows, url.toString().replace("/rss/search", "/search"));
-                return rows;
+                return parse(input, team, System.currentTimeMillis());
             }
         } finally {
             connection.disconnect();
