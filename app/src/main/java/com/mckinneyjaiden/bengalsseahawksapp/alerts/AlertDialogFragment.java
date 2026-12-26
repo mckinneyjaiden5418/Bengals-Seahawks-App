@@ -111,25 +111,39 @@ public class AlertDialogFragment extends DialogFragment {
         root.findViewById(R.id.notification_settings).setVisibility(blocked == null ? View.GONE : View.VISIBLE);
     }
 
-    private void finishAction(boolean granted) {
-        if (!isAdded() || getDialog() == null) return;
+    @Override public void onResume() {
+        super.onResume();
+        if (blocked == null || getDialog() == null) return;
+        checkChannels();
+    }
+
+    private void checkChannels() {
+        Team current = Team.valueOf(requireArguments().getString("team"));
         StringBuilder denied = new StringBuilder();
-        if (testing) {
-            Team team = Team.valueOf(requireArguments().getString("team"));
-            if (!granted || !NewsAlerts.post(requireContext(), team, Collections.emptyList())) {
+        for (Team team : Team.values()) {
+            boolean relevant = testing ? team == current : NewsWorker.prefs(requireContext()).contains(team.name());
+            if (relevant && !NewsAlerts.available(requireContext(), team)) {
+                if (denied.length() > 0) denied.append(", ");
                 denied.append(team.getDisplayName());
             }
-        } else {
-            for (Team team : Team.values()) {
-                if (NewsWorker.prefs(requireContext()).contains(team.name())
-                        && (!granted || !NewsAlerts.available(requireContext(), team))) {
-                    if (denied.length() > 0) denied.append(", ");
-                    denied.append(team.getDisplayName());
-                }
-            }
         }
+        updateWarning(denied);
+    }
+
+    private void updateWarning(StringBuilder denied) {
         blocked = denied.length() == 0 ? null : getString(R.string.alerts_blocked, denied.toString());
         showBlocked(requireDialog().getWindow().getDecorView());
+    }
+
+    private void finishAction(boolean granted) {
+        if (!isAdded() || getDialog() == null) return;
+        if (testing) {
+            Team team = Team.valueOf(requireArguments().getString("team"));
+            boolean posted = granted && NewsAlerts.post(requireContext(), team, Collections.emptyList());
+            updateWarning(new StringBuilder(posted ? "" : team.getDisplayName()));
+        } else {
+            checkChannels();
+        }
         if (blocked == null && !testing) {
             Toast.makeText(requireContext(), R.string.alerts_saved, Toast.LENGTH_SHORT).show();
             dismiss();
