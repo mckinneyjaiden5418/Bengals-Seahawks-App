@@ -136,7 +136,6 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            viewModel.markOpened(article);
         } catch (ActivityNotFoundException exception) {
             showMessage(getString(R.string.invalid_article_link));
         }

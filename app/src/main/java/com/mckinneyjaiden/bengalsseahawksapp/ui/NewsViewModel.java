@@ -106,10 +106,6 @@ public class NewsViewModel extends AndroidViewModel {
         }));
     }
 
-    public void markOpened(ArticleEntity article) {
-        if (!article.opened) repository.markOpened(article.id);
-    }
-
     public void toggleBookmark(ArticleEntity article) {
         repository.setBookmarked(article, !article.bookmarked);
     }

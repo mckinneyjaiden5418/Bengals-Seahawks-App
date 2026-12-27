@@ -56,7 +56,6 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
                             && oldItem.title.equals(newItem.title)
                             && oldItem.source.equals(newItem.source)
                             && oldItem.publishedAt == newItem.publishedAt
-                            && oldItem.opened == newItem.opened
                             && oldItem.bookmarked == newItem.bookmarked;
                 }
             };
@@ -189,8 +188,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
                         : DateUtils.getRelativeTimeSpanString(article.publishedAt, now, minute);
                 if (itemView.isAttachedToWindow()) metadata.postDelayed(tick, minute - (now - article.publishedAt) % minute);
             }
-            metadata.setText(article.opened ? time : itemView.getContext().getString(R.string.unread_time, time));
-            metadata.setTextColor(article.opened ? itemView.getContext().getColor(R.color.ink_muted) : accent);
+            metadata.setText(time);
             androidx.appcompat.widget.TooltipCompat.setTooltipText(itemView, exact);
         }
 

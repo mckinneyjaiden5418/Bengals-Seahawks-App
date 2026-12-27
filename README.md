@@ -21,10 +21,6 @@ button remains available. Saved is local. Recent articles show relative times.
 Long-press a headline for the exact timestamp. If a publisher omits the date
 the app labels the fetch time instead.
 
-Opening an article in a browser clears its Unread label across team and Saved
-views. Other reports in the same group keep their own status. Existing articles
-start unread on the upgrade because older builds did not track opens.
-
 Open Alerts and scroll to Background activity for each team's last successful
 background check, newly inserted articles, posted notification count, and
 outstanding fetch errors. Firebase builds also show the last accepted signal

@@ -62,10 +62,6 @@ public class NewsRepository {
         });
     }
 
-    public void markOpened(String id) {
-        executor.execute(() -> articleDao.markOpened(id));
-    }
-
     public void setBookmarked(ArticleEntity article, boolean bookmarked) {
         executor.execute(() -> articleDao.setBookmarked(article.id, bookmarked));
     }
