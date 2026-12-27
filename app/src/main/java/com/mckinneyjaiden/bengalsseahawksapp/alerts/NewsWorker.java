@@ -90,6 +90,7 @@ public final class NewsWorker extends Worker {
             try {
                 inserted = NewsRepository.refreshHeadlines(dao, team);
             } catch (Exception unavailable) {
+                AlertStatus.failed(context, team);
                 failed = true;
                 continue;
             }
@@ -108,12 +109,17 @@ public final class NewsWorker extends Worker {
                 String key = "story_history_" + team.name();
                 StoryHistory history = new StoryHistory(settings.getStringSet(key, Collections.emptySet()), now);
                 history.filter(batches);
+                int posted = 0;
                 if (!batches.breaking.isEmpty() && NewsAlerts.post(context, team, batches.breaking, true)) {
+                    posted++;
                     history.delivered(batches.breaking, true);
                 }
                 if (!batches.routine.isEmpty() && NewsAlerts.post(context, team, batches.routine, false)) {
+                    posted++;
                     history.delivered(batches.routine, false);
                 }
+                AlertStatus.checked(context, team, inserted.size(), posted,
+                        !batches.breaking.isEmpty() || !batches.routine.isEmpty());
                 settings.edit().putStringSet(key, history.snapshot()).apply();
             }
         }

@@ -70,4 +70,18 @@
     </plurals>
     <string name="hide_reports">Hide other reports</string>
     <string name="report_action">%1$s from %2$s · %3$s</string>
+    <string name="just_now">Just now</string>
+    <string name="fetched_time">Fetched %1$s</string>
+    <string name="pull_refresh_hint">Pull to refresh</string>
+    <string name="release_refresh">Release to refresh</string>
+    <string name="recent_activity">Background activity · saved settings</string>
+    <string name="no_activity">None yet</string>
+    <string name="status_off">Off</string>
+    <string name="status_on">Alerts enabled</string>
+    <string name="status_blocked">Alerts blocked</string>
+    <string name="last_signal">Last Firebase signal · %1$s</string>
+    <string name="last_check">Last successful check · %1$s</string>
+    <string name="check_counts">%1$d new articles · %2$d notifications posted</string>
+    <string name="post_failed">An eligible notification could not be posted.</string>
+    <string name="check_failed">Feed check failed · %1$s</string>
 </resources>

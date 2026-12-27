@@ -1,5 +1,7 @@
 package com.mckinneyjaiden.bengalsseahawksapp.ui;
 
+import android.text.format.DateUtils;
+import com.mckinneyjaiden.bengalsseahawksapp.model.StoryTime;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -94,6 +96,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
     @Override
     public void onViewRecycled(@NonNull ArticleViewHolder holder) {
         holder.badge.removeCallbacks(holder.expire);
+        holder.metadata.removeCallbacks(holder.tick);
         Glide.with(holder.photo.getContext().getApplicationContext()).clear(holder.photo);
         super.onViewRecycled(holder);
     }
@@ -127,9 +130,19 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
         refreshBadge(holder);
     }
 
+    @Override public void onViewDetachedFromWindow(@NonNull ArticleViewHolder holder) {
+        holder.metadata.removeCallbacks(holder.tick);
+        holder.badge.removeCallbacks(holder.expire);
+        super.onViewDetachedFromWindow(holder);
+    }
+
     private void refreshBadge(ArticleViewHolder holder) {
         int position = holder.getBindingAdapterPosition();
-        if (position != RecyclerView.NO_POSITION) holder.showBadge(getItem(position).lead);
+        if (position != RecyclerView.NO_POSITION) {
+            ArticleEntity article = getItem(position).lead;
+            holder.showBadge(article);
+            holder.showTime(article);
+        }
     }
 
     class ArticleViewHolder extends RecyclerView.ViewHolder {
@@ -139,6 +152,10 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
         private final TextView publisher;
         private final TextView title;
         private final TextView metadata;
+        private final Runnable tick = () -> {
+            int index = getBindingAdapterPosition();
+            if (index != RecyclerView.NO_POSITION) showTime(getItem(index).lead);
+        };
         private final ImageButton bookmark;
         private final TextView more;
 
@@ -152,6 +169,27 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
             metadata = itemView.findViewById(R.id.article_metadata);
             more = itemView.findViewById(R.id.more_reports);
             bookmark = itemView.findViewById(R.id.bookmark_button);
+        }
+
+        void showTime(ArticleEntity article) {
+            metadata.removeCallbacks(tick);
+            long now = System.currentTimeMillis();
+            String exact = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+                    .format(new Date(article.publishedAt));
+            CharSequence time;
+            StoryTime mode = StoryTime.label(article.publishedAt, article.fetchedAt, now);
+            if (mode == StoryTime.FETCHED) {
+                time = itemView.getContext().getString(R.string.fetched_time, exact);
+            } else if (mode == StoryTime.EXACT) {
+                time = exact;
+            } else {
+                long minute = DateUtils.MINUTE_IN_MILLIS;
+                time = mode == StoryTime.JUST_NOW ? itemView.getContext().getString(R.string.just_now)
+                        : DateUtils.getRelativeTimeSpanString(article.publishedAt, now, minute);
+                if (itemView.isAttachedToWindow()) metadata.postDelayed(tick, minute - (now - article.publishedAt) % minute);
+            }
+            metadata.setText(time);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(itemView, exact);
         }
 
         void showBadge(ArticleEntity article) {
@@ -202,9 +240,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
             title.setText(article.headline());
             publisher.setText(article.source);
             publisher.setTextColor(accent);
-            String date = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
-                    .format(new Date(article.publishedAt));
-            metadata.setText(date);
+            showTime(article);
             bookmark.setColorFilter(article.bookmarked ? accent
                     : itemView.getContext().getColor(R.color.ink_muted));
             bookmark.setImageResource(article.bookmarked ? R.drawable.ic_marked : R.drawable.ic_mark);

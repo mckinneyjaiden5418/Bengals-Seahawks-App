@@ -121,8 +121,10 @@ public class AlertDialogFragment extends DialogFragment {
 
     @Override public void onResume() {
         super.onResume();
-        if (blocked == null || getDialog() == null) return;
-        checkChannels();
+        if (getDialog() == null) return;
+        TextView status = requireDialog().findViewById(R.id.alert_status);
+        status.setText(AlertStatus.summary(requireContext()));
+        if (blocked != null) checkChannels();
     }
 
     private void checkChannels() {

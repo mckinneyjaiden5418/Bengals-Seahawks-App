@@ -65,5 +65,12 @@
             android:layout_height="wrap_content"
             android:text="@string/settings"
             android:visibility="gone" />
+        <TextView
+            android:id="@+id/alert_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textIsSelectable="true"
+            android:lineSpacingExtra="2dp" />
     </LinearLayout>
 </ScrollView>

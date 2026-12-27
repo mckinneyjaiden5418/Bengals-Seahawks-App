@@ -1,0 +1,7 @@
+<!-- Move the artwork and its extended diagonal together under launcher parallax. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/team_fields" />
+    <item>
+        <inset android:drawable="@drawable/team_logo" android:inset="25%" />
+    </item>
+</layer-list>
