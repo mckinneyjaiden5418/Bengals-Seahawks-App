@@ -14,6 +14,20 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
+## Multiple reports (v1.7)
+
+Team feeds group matching headlines within 12 hours of the newest report after
+publisher filters apply. Tap **Show more reports** (with the count) to open or
+bookmark another publisher's version. Each report keeps its own link, photo
+and bookmark. Saved always lists articles individually.
+
+Matching runs on the phone. It normalizes punctuation and recognizes common
+ways of reporting a signing or trade for a named player. It can miss paraphrases
+or combine similar headlines. A new score, a question and a confirmed move
+are kept distinct. The phone remembers successful alerts per team for 12 hours
+across scheduled and Firebase checks. A breaking alert can upgrade a routine
+report once. No Raspberry Pi changes are required.
+
 ## Trusted publishers
 
 On each team tab, tap **All sources** to choose publishers, then **Trusted only**.

@@ -13,6 +13,12 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
+import com.mckinneyjaiden.bengalsseahawksapp.model.StoryGroups;
+
+import java.util.Collections;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +32,9 @@ public final class SourceControls {
     private final TextView sources;
     private AlertDialog active;
     private Bundle pending;
+    private final ExecutorService grouping = Executors.newSingleThreadExecutor();
+    private Future<?> task;
+    private int generation;
 
     public SourceControls(AppCompatActivity activity, NewsViewModel model, ArticleAdapter adapter) {
         this.activity = activity;
@@ -49,6 +58,11 @@ public final class SourceControls {
         return new HashSet<>(prefs.getStringSet("domains_" + team, Sources.defaults(team)));
     }
 
+    private void changeSources() {
+        adapter.showGroups(Collections.emptyList());
+        render();
+    }
+
     private void render() {
         List<ArticleEntity> rows = model.getArticles().getValue();
         boolean saved = model.getFilter().getValue() == NewsViewModel.Filter.SAVED;
@@ -63,7 +77,18 @@ public final class SourceControls {
                 if (Sources.visible(row, saved, trusted, allowed)) visible.add(row);
             }
         }
-        adapter.submitList(rows == null ? null : visible);
+        int request = ++generation;
+        if (task != null) task.cancel(false);
+        if (visible.isEmpty()) {
+            adapter.showGroups(Collections.emptyList());
+        } else {
+            task = grouping.submit(() -> {
+                List<StoryGroups.Group> groups = StoryGroups.group(visible, saved);
+                activity.runOnUiThread(() -> {
+                    if (request == generation) adapter.showGroups(groups);
+                });
+            });
+        }
         TextView empty = activity.findViewById(R.id.empty_message);
         empty.setText(saved ? R.string.empty_saved
                 : trusted ? R.string.filtered_empty : R.string.empty_feed);
@@ -83,6 +108,8 @@ public final class SourceControls {
     }
 
     public void close() {
+        generation++;
+        grouping.shutdownNow();
         if (active != null) active.dismiss();
     }
 
@@ -118,11 +145,11 @@ public final class SourceControls {
                 .setPositiveButton(R.string.only_trusted, (d, w) -> {
                     prefs.edit().putBoolean("only_" + team, true)
                             .putStringSet("domains_" + team, selected).apply();
-                    render();
+                    changeSources();
                 })
                 .setNeutralButton(R.string.show_all, (d, w) -> {
                     prefs.edit().putBoolean("only_" + team, false).apply();
-                    render();
+                    changeSources();
                 })
                 .setNegativeButton(android.R.string.cancel, null).show();
         track(dialog, team, domains, selected);

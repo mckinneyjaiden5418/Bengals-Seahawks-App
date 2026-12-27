@@ -10,6 +10,11 @@ import com.bumptech.glide.Glide;
 import com.bumptech.glide.request.target.DrawableImageViewTarget;
 import android.graphics.drawable.Drawable;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import com.mckinneyjaiden.bengalsseahawksapp.model.StoryGroups.Group;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
@@ -23,23 +28,28 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 import java.text.DateFormat;
 import java.util.Date;
 
-public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.ArticleViewHolder> {
+public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleViewHolder> {
     public interface Listener {
         void onOpen(ArticleEntity article);
         void onToggleBookmark(ArticleEntity article);
     }
 
-    private static final DiffUtil.ItemCallback<ArticleEntity> DIFF =
-            new DiffUtil.ItemCallback<ArticleEntity>() {
+    private static final DiffUtil.ItemCallback<Group> DIFF =
+            new DiffUtil.ItemCallback<Group>() {
                 @Override
-                public boolean areItemsTheSame(@NonNull ArticleEntity oldItem,
-                                               @NonNull ArticleEntity newItem) {
-                    return oldItem.id.equals(newItem.id);
+                public boolean areItemsTheSame(@NonNull Group oldItem,
+                                               @NonNull Group newItem) {
+                    return oldItem.lead.id.equals(newItem.lead.id);
                 }
 
                 @Override
-                public boolean areContentsTheSame(@NonNull ArticleEntity oldItem,
-                                                  @NonNull ArticleEntity newItem) {
+                public boolean areContentsTheSame(@NonNull Group oldItem,
+                                                  @NonNull Group newItem) {
+                    return oldItem.others.size() == newItem.others.size()
+                            && sameArticle(oldItem.lead, newItem.lead);
+                }
+
+                private boolean sameArticle(ArticleEntity oldItem, ArticleEntity newItem) {
                     return Objects.equals(oldItem.imageUrl, newItem.imageUrl)
                             && oldItem.title.equals(newItem.title)
                             && oldItem.source.equals(newItem.source)
@@ -50,6 +60,30 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
     private final Listener listener;
     private int accent;
+    private List<Group> groups = new ArrayList<>();
+    private final Set<String> expanded = new HashSet<>();
+
+    void showGroups(List<Group> next) {
+        groups = next;
+        Set<String> available = new HashSet<>();
+        for (Group group : groups) {
+            if (!group.others.isEmpty()) available.add(group.lead.id);
+        }
+        expanded.retainAll(available);
+        if (next.isEmpty()) submitList(null);
+        else rebuild();
+    }
+
+    private void rebuild() {
+        List<Group> visible = new ArrayList<>();
+        for (Group group : groups) {
+            visible.add(group);
+            if (expanded.contains(group.lead.id)) {
+                for (ArticleEntity report : group.others) visible.add(new Group(report));
+            }
+        }
+        submitList(visible);
+    }
 
     public void setAccent(int color) {
         if (accent == color) return;
@@ -95,7 +129,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
     private void refreshBadge(ArticleViewHolder holder) {
         int position = holder.getBindingAdapterPosition();
-        if (position != RecyclerView.NO_POSITION) holder.showBadge(getItem(position));
+        if (position != RecyclerView.NO_POSITION) holder.showBadge(getItem(position).lead);
     }
 
     class ArticleViewHolder extends RecyclerView.ViewHolder {
@@ -106,6 +140,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
         private final TextView title;
         private final TextView metadata;
         private final ImageButton bookmark;
+        private final TextView more;
 
         ArticleViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -115,6 +150,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             publisher = itemView.findViewById(R.id.publisher);
             title = itemView.findViewById(R.id.article_title);
             metadata = itemView.findViewById(R.id.article_metadata);
+            more = itemView.findViewById(R.id.more_reports);
             bookmark = itemView.findViewById(R.id.bookmark_button);
         }
 
@@ -126,7 +162,25 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             if (breaking) badge.postDelayed(expire, article.publishedAt + BreakingNews.WINDOW - now);
         }
 
-        void bind(ArticleEntity article) {
+        private void showCount(ArticleEntity article, int count) {
+            more.setText(expanded.contains(article.id) ? itemView.getContext().getString(R.string.hide_reports)
+                    : itemView.getResources().getQuantityString(R.plurals.more_reports, count, count));
+        }
+
+        void bind(Group group) {
+            ArticleEntity article = group.lead;
+            int count = group.others.size();
+            more.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+            more.setTextColor(accent);
+            if (count > 0) {
+                showCount(article, count);
+                more.setOnClickListener(v -> {
+                    if (getBindingAdapterPosition() == RecyclerView.NO_POSITION) return;
+                    if (!expanded.add(article.id)) expanded.remove(article.id);
+                    showCount(article, count);
+                    rebuild();
+                });
+            }
             Glide.with(itemView).clear(photo);
             photo.setVisibility(View.GONE);
             if (article.imageUrl != null) {
@@ -154,8 +208,9 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             bookmark.setColorFilter(article.bookmarked ? accent
                     : itemView.getContext().getColor(R.color.ink_muted));
             bookmark.setImageResource(article.bookmarked ? R.drawable.ic_marked : R.drawable.ic_mark);
-            bookmark.setContentDescription(itemView.getContext().getString(
-                    article.bookmarked ? R.string.remove_bookmark : R.string.add_bookmark));
+            bookmark.setContentDescription(itemView.getContext().getString(R.string.report_action,
+                    itemView.getContext().getString(article.bookmarked ? R.string.remove_bookmark : R.string.add_bookmark),
+                    article.source, article.headline()));
             bookmark.setOnClickListener(view -> listener.onToggleBookmark(article));
             itemView.setOnClickListener(view -> listener.onOpen(article));
         }

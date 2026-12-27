@@ -80,5 +80,14 @@
             android:layout_marginBottom="16dp"
             android:textSize="12sp"
             android:textColor="@color/ink_muted" />
+
+        <Button
+            android:id="@+id/more_reports"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:textAllCaps="false"
+            android:visibility="gone" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>
