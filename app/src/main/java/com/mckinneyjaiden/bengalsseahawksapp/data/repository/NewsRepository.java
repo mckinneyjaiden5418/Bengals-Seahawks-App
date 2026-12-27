@@ -39,18 +39,19 @@ public class NewsRepository {
         return articleDao.observeBookmarks();
     }
 
+    /** Called on a worker thread. Background checks only download RSS. */
+    public static List<ArticleEntity> refreshHeadlines(ArticleDao dao, Team team) throws Exception {
+        List<ArticleEntity> rows = new FeedClient().fetch(team);
+        return dao.mergeFeed(rows, System.currentTimeMillis() - CACHE_RETENTION_MS);
+    }
+
     public void refresh(Team team, RefreshCallback callback) {
         executor.execute(() -> {
             String error = null;
             try {
                 long fetchedAt = System.currentTimeMillis();
                 List<ArticleEntity> rows = feedClient.fetch(team);
-                for (ArticleEntity article : rows) {
-                    articleDao.insertIfNew(article);
-                    articleDao.updateRemoteFields(article.id, article.title, article.source,
-                            article.publishedAt, article.fetchedAt, article.imageUrl, article.publisherHost);
-                }
-                articleDao.deleteOldUnbookmarked(fetchedAt - CACHE_RETENTION_MS);
+                articleDao.mergeFeed(rows, fetchedAt - CACHE_RETENTION_MS);
                 previews.execute(() -> photos.find(team, rows, (row, image) ->
                         articleDao.savePreview(row.id, row.title, row.source, row.fetchedAt, image)));
             } catch (Exception exception) {

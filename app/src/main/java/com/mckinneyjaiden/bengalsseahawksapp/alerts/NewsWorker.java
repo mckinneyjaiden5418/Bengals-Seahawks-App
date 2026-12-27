@@ -1,0 +1,89 @@
+package com.mckinneyjaiden.bengalsseahawksapp.alerts;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import androidx.annotation.NonNull;
+import androidx.work.Constraints;
+import androidx.work.ExistingPeriodicWorkPolicy;
+import androidx.work.NetworkType;
+import androidx.work.PeriodicWorkRequest;
+import androidx.work.WorkManager;
+import androidx.work.Worker;
+import androidx.work.WorkerParameters;
+
+import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleDao;
+import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
+import com.mckinneyjaiden.bengalsseahawksapp.data.local.NewsDatabase;
+import com.mckinneyjaiden.bengalsseahawksapp.data.repository.NewsRepository;
+import com.mckinneyjaiden.bengalsseahawksapp.model.AlertPolicy;
+import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
+import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
+
+import java.util.List;
+import java.util.concurrent.TimeUnit;
+
+public final class NewsWorker extends Worker {
+    private static final String WORK = "team-news";
+    static final String MINUTES = "interval";
+
+    public NewsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
+        super(context, params);
+    }
+
+    static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences("alerts", Context.MODE_PRIVATE);
+    }
+
+    static synchronized void configure(Context context, int minutes, boolean bengals, boolean seahawks) {
+        SharedPreferences settings = prefs(context);
+        SharedPreferences.Editor edit = settings.edit().putInt(MINUTES, minutes);
+        for (Team team : Team.values()) {
+            boolean enabled = minutes > 0 && (team == Team.BENGALS ? bengals : seahawks);
+            if (enabled && !settings.contains(team.name())) {
+                edit.putLong(team.name(), System.currentTimeMillis());
+            } else if (!enabled) {
+                edit.remove(team.name());
+                NewsAlerts.cancel(context, team);
+            }
+        }
+        edit.apply();
+        WorkManager manager = WorkManager.getInstance(context);
+        if (minutes == 0) {
+            manager.cancelUniqueWork(WORK);
+            return;
+        }
+        PeriodicWorkRequest request = new PeriodicWorkRequest.Builder(NewsWorker.class, minutes, TimeUnit.MINUTES)
+                .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
+                .build();
+        manager.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request);
+    }
+
+    @NonNull @Override
+    public Result doWork() {
+        Context context = getApplicationContext();
+        SharedPreferences settings = prefs(context);
+        ArticleDao dao = NewsDatabase.getInstance(context).articleDao();
+        boolean failed = false;
+        for (Team team : Team.values()) {
+            if (isStopped() || settings.getInt(MINUTES, 0) == 0) return Result.success();
+            List<ArticleEntity> inserted;
+            try {
+                inserted = NewsRepository.refreshHeadlines(dao, team);
+            } catch (Exception unavailable) {
+                failed = true;
+                continue;
+            }
+            synchronized (NewsWorker.class) {
+                if (isStopped() || settings.getInt(MINUTES, 0) == 0) return Result.success();
+                SharedPreferences sources = context.getSharedPreferences("sources", Context.MODE_PRIVATE);
+                List<ArticleEntity> eligible = AlertPolicy.select(inserted, team,
+                        settings.getLong(team.name(), 0), System.currentTimeMillis(),
+                        sources.getBoolean("only_" + team, false),
+                        sources.getStringSet("domains_" + team, Sources.defaults(team)));
+                if (!eligible.isEmpty()) NewsAlerts.post(context, team, eligible);
+            }
+        }
+        return failed && getRunAttemptCount() == 0 ? Result.retry() : Result.success();
+    }
+}

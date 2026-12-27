@@ -5,6 +5,8 @@ import androidx.room.Dao;
 import androidx.room.Insert;
 import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
+import androidx.room.Transaction;
+import java.util.ArrayList;
 
 import java.util.List;
 
@@ -22,9 +24,25 @@ public interface ArticleDao {
     @Query("UPDATE articles SET imageUrl = COALESCE(:imageUrl, "
             + "CASE WHEN title = :title AND source = :source THEN imageUrl END), "
             + "title = :title, source = :source, publisherHost = :publisherHost, publishedAt = :publishedAt, "
-            + "fetchedAt = :fetchedAt WHERE id = :id")
+            + "fetchedAt = :fetchedAt WHERE id = :id AND fetchedAt <= :fetchedAt")
     void updateRemoteFields(String id, String title, String source, long publishedAt, long fetchedAt,
                             String imageUrl, String publisherHost);
+
+    /** Only the transaction that inserts a story can announce it. */
+    @Transaction
+    default List<ArticleEntity> mergeFeed(List<ArticleEntity> rows, long cutoff) {
+        List<ArticleEntity> inserted = new ArrayList<>();
+        for (ArticleEntity row : rows) {
+            if (insertIfNew(row) != -1L) {
+                inserted.add(row);
+            } else {
+                updateRemoteFields(row.id, row.title, row.source, row.publishedAt,
+                        row.fetchedAt, row.imageUrl, row.publisherHost);
+            }
+        }
+        deleteOldUnbookmarked(cutoff);
+        return inserted;
+    }
 
     // Only the refresh that observed a missing RSS photo may replace a cached preview.
     @Query("UPDATE articles SET imageUrl = :image WHERE id = :id AND title = :title "

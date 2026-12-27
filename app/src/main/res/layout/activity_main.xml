@@ -143,6 +143,17 @@
             android:minHeight="48dp"
             android:text="@string/all_sources"
             android:textColor="@color/ink" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/alerts"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/alerts"
+            android:textColor="@color/ink"
+            app:icon="@drawable/ic_alert"
+            app:iconTint="@color/ink" />
     </LinearLayout>
 
     <ProgressBar
