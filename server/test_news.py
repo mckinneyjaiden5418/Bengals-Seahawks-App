@@ -58,7 +58,8 @@ class MonitorTests(unittest.TestCase):
 
     def test_only_valid_unique_story_links(self):
         item = "<item><title>Story</title><link>https://example.org/news</link></item>"
-        rss = "<rss>" + item * 2 + item.replace("https:", "file:") + "</rss>"
+        bad = item.replace("example.org", "[invalid")
+        rss = "<rss>" + bad + item * 2 + item.replace("https:", "file:") + "</rss>"
         self.assertEqual({"https://example.org/news"}, news.parse(rss))
         with self.assertRaises(ValueError):
             news.parse("<rss/>")

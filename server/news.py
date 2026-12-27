@@ -26,7 +26,10 @@ def parse(body):
     links = set()
     for item in ET.fromstring(body).iter("item"):
         url = (item.findtext("link") or "").strip()
-        parsed = urlsplit(url)
+        try:
+            parsed = urlsplit(url)
+        except ValueError:
+            continue
         if parsed.scheme in ("http", "https") and parsed.hostname and (item.findtext("title") or "").strip():
             links.add(url)
         if len(links) == 50:

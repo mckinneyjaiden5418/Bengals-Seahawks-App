@@ -92,7 +92,8 @@ public final class NewsWorker extends Worker {
             }
             synchronized (NewsWorker.class) {
                 if (isStopped() || settings.getInt(MINUTES, 0) == 0) return Result.success();
-                if (target != null && !pushEnabled(settings, team)) continue;
+                // Room has already claimed these rows. Even if push was switched off
+                // mid-fetch, finish using the current team opt-in and source settings.
                 SharedPreferences sources = context.getSharedPreferences("sources", Context.MODE_PRIVATE);
                 long now = System.currentTimeMillis();
                 List<ArticleEntity> eligible = AlertPolicy.select(inserted, team,
