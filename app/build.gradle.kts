@@ -1,8 +1,17 @@
 plugins {
     alias(libs.plugins.android.application)
+    id("com.google.gms.google-services") version "4.4.4" apply false
 }
 
+val pushEnabled = file("google-services.json").isFile
+if (pushEnabled) apply(plugin = "com.google.gms.google-services")
+
 android {
+    sourceSets.getByName("main") {
+        java.srcDir(if (pushEnabled) "src/push/java" else "src/poll/java")
+    }
+    if (pushEnabled) sourceSets.getByName("debug").manifest.srcFile("src/push/AndroidManifest.xml")
+    if (pushEnabled) sourceSets.getByName("release").manifest.srcFile("src/push/AndroidManifest.xml")
     namespace = "com.mckinneyjaiden.bengalsseahawksapp"
     compileSdk {
         version = release(36) {
@@ -14,8 +23,8 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.4"
+        versionCode = 7
+        versionName = "1.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -36,6 +45,10 @@ android {
 }
 
 dependencies {
+    if (pushEnabled) {
+        implementation(platform("com.google.firebase:firebase-bom:34.7.0"))
+        implementation("com.google.firebase:firebase-messaging")
+    }
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)

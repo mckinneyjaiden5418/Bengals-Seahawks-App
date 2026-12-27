@@ -13,3 +13,12 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+google-services.json
+*.sqlite3*
+__pycache__/
+.venv/
+.env
+*firebase-adminsdk*.json
+service-account*.json
+/server/*.json

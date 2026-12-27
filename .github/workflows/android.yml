@@ -11,7 +11,20 @@ permissions:
   contents: read
 
 jobs:
+  server:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - run: python3 -m pip install -r server/requirements.txt
+      - run: python3 -m unittest discover -s server -v
+
   verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [poll, push]
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -25,9 +38,24 @@ jobs:
       - name: Install Android SDK platform
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36.1" "build-tools;36.0.0"
+      - name: Compile push variant with nonfunctional test configuration
+        if: matrix.mode == 'push'
+        run: |
+          cat > app/google-services.json <<'JSON'
+          {
+            "project_info":{"project_number":"123456789000","project_id":"demo-news-ci"},
+            "client":[{
+              "client_info":{"mobilesdk_app_id":"1:123456789000:android:ab12345678900000",
+                "android_client_info":{"package_name":"com.mckinneyjaiden.bengalsseahawksapp"}},
+              "api_key":[{"current_key":"demo-placeholder-only"}]
+            }],
+            "configuration_version":"1"
+          }
+          JSON
       - name: Unit tests, lint and debug build
         run: bash gradlew --no-daemon --continue test lint assembleDebug
       - name: Upload debug APK
+        if: matrix.mode == 'poll'
         uses: actions/upload-artifact@v6
         with:
           name: bengals-seahawks-debug
@@ -38,6 +66,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: android-reports
+          name: android-reports-${{ matrix.mode }}
           path: app/build/reports/
           if-no-files-found: ignore
