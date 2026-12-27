@@ -70,6 +70,8 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         adapter = new ArticleAdapter(this);
         RecyclerView articleList = findViewById(R.id.article_list);
         articleList.setAdapter(adapter);
+        com.mckinneyjaiden.bengalsseahawksapp.ui.PullRefreshLayout pull = findViewById(R.id.pull_refresh);
+        pull.setRefreshAction(viewModel::refresh);
 
         MaterialButtonToggleGroup filters = findViewById(R.id.team_filters);
         if (savedInstanceState == null &&
@@ -84,7 +86,10 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         NewsViewModel.Filter current = viewModel.getFilter().getValue();
         filters.check(current == NewsViewModel.Filter.SEAHAWKS ? R.id.filter_seahawks
                 : current == NewsViewModel.Filter.SAVED ? R.id.filter_saved : R.id.filter_bengals);
-        viewModel.getFilter().observe(this, this::styleHeader);
+        viewModel.getFilter().observe(this, selected -> {
+            styleHeader(selected);
+            pull.setFeedEnabled(selected != NewsViewModel.Filter.SAVED);
+        });
         filters.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
             if (!isChecked) {
                 return;
@@ -107,6 +112,7 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             boolean active = Boolean.TRUE.equals(refreshing);
             loading.setVisibility(active ? View.VISIBLE : View.GONE);
             refreshButton.setEnabled(!active);
+            pull.setBusy(active);
         });
         viewModel.getMessage().observe(this, message -> {
             if (message != null && !message.isEmpty()) {
@@ -130,6 +136,7 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         }
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, uri));
+            viewModel.markOpened(article);
         } catch (ActivityNotFoundException exception) {
             showMessage(getString(R.string.invalid_article_link));
         }

@@ -23,8 +23,8 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.7"
+        versionCode = 10
+        versionName = "1.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

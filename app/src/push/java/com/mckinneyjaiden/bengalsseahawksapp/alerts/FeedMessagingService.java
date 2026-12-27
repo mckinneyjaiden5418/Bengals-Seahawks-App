@@ -24,6 +24,7 @@ public final class FeedMessagingService extends FirebaseMessagingService {
         Team team = PushHint.team(message.getFrom(), message.getData());
         if (team == null || !NewsWorker.pushEnabled(NewsWorker.prefs(this), team)) return;
 
+        AlertStatus.received(this, team);
         // Only request a refresh. The RSS client owns URLs and the app decides what to show.
         OneTimeWorkRequest work = new OneTimeWorkRequest.Builder(NewsWorker.class)
                 .setInputData(new Data.Builder().putString(NewsWorker.TARGET, team.name()).build())

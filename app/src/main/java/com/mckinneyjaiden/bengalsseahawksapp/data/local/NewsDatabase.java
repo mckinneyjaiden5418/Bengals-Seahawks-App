@@ -9,9 +9,14 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {ArticleEntity.class}, version = 3, exportSchema = false)
+@Database(entities = {ArticleEntity.class}, version = 4, exportSchema = false)
 public abstract class NewsDatabase extends RoomDatabase {
     private static volatile NewsDatabase instance;
+    static final Migration READ_STATE = new Migration(3, 4) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE articles ADD COLUMN opened INTEGER NOT NULL DEFAULT 0");
+        }
+    };
 
     public abstract ArticleDao articleDao();
 
@@ -33,7 +38,7 @@ public abstract class NewsDatabase extends RoomDatabase {
                         public void migrate(@NonNull SupportSQLiteDatabase db) {
                             db.execSQL("ALTER TABLE articles ADD COLUMN publisherHost TEXT");
                         }
-                    }).build();
+                    }, READ_STATE).build();
                 }
             }
         }

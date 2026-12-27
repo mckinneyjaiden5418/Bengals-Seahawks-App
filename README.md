@@ -14,6 +14,24 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
+## Reading and alerts (v1.8)
+
+Pull down at the top of either team feed and release to refresh. The toolbar
+button remains available. Saved is local. Recent articles show relative times.
+Long-press a headline for the exact timestamp. If a publisher omits the date
+the app labels the fetch time instead.
+
+Opening an article in a browser clears its Unread label across team and Saved
+views. Other reports in the same group keep their own status. Existing articles
+start unread on the upgrade because older builds did not track opens.
+
+Open Alerts and scroll to Background activity for each team's last successful
+background check, newly inserted articles, posted notification count, and
+outstanding fetch errors. Firebase builds also show the last accepted signal
+when enabled. Reopen to refresh the snapshot. A signal can result in zero alerts
+when a report was already cached, filtered or duplicated. Counts exclude manual
+refreshes and test notifications.
+
 ## Multiple reports (v1.7)
 
 Team feeds group matching headlines within 12 hours of the newest report after

@@ -20,6 +20,8 @@ public class ArticleEntity {
     public final long publishedAt;
     public final long fetchedAt;
     public final boolean bookmarked;
+    @androidx.room.ColumnInfo(defaultValue = "0")
+    public boolean opened;
     public String imageUrl;
     public String publisherHost;
 

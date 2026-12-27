@@ -49,6 +49,9 @@ public interface ArticleDao {
             + "AND source = :source AND fetchedAt = :fetchedAt AND imageUrl IS NOT :image")
     void savePreview(String id, String title, String source, long fetchedAt, String image);
 
+    @Query("UPDATE articles SET opened = 1 WHERE id = :id AND opened = 0")
+    void markOpened(String id);
+
     @Query("UPDATE articles SET bookmarked = :bookmarked WHERE id = :id")
     void setBookmarked(String id, boolean bookmarked);
 
