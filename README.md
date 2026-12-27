@@ -120,6 +120,40 @@ Messaging (FCM) can prompt a fresh download when new links appear. The app
 keeps its own publisher, breaking-news and notification settings. No Firebase
 project is required for the default APK.
 
+## Phone updates (v1.6 and later)
+
+Install the first compatible APK manually over the existing app. Keep your
+installed copy if Android reports a signing conflict. Once installed, tap the
+half-filled circle → **Check for updates** → **Download**. If prompted, allow
+installs from this app, return and tap **Install**. Confirm Android's update
+prompt. Downloaded installers in Downloads can be deleted after installation.
+The updater uses private cache storage. It checks the latest stable GitHub
+Release about once a day when notifications are enabled and posts once per
+newer build. The App updates channel is independent of news preferences.
+Manual checks work with notifications disabled. No automatic installs.
+
+### Publishing a personal update from Windows
+
+This is for the original personal Android Studio installation only. Keep a
+private backup of the original signing keystore. The default debug key has
+weak password protection. Never upload it. Use a dedicated release key for
+a new public distribution. A different key cannot upgrade the existing app.
+The installer checks the release asset size and SHA-256 digest, package ID,
+build number and signing certificate before opening Android's installer.
+
+1. Increase versionCode and versionName for each release. Merge and check
+   out the tested master commit on the original PC with JDK 21 and SDK 36.1.
+2. Keep the same Android client config in app/google-services.json. Never
+   include the Pi service account. The public APK embeds client identifiers
+   and its client API key, so review Firebase restrictions before publishing.
+3. Run `.\publish-update.ps1` in PowerShell to build a non-debuggable APK
+   with the existing local signing identity. Verify the certificate against
+   the installed build with apksigner and test the upgrade on the A35.
+4. With GitHub CLI authenticated, run `.\publish-update.ps1 -Publish -TestedSha256 <hash-from-step-3>` from
+   a clean checkout to publish the exact tested APK as a **public** GitHub Release tagged
+   `build-<versionCode>` with asset `team-news.apk`. Merging alone does
+   not publish an update. Do not install temporary CI debug artifacts.
+
 ## Architecture
 
 The app is written in Java and uses a small repository-based architecture:
