@@ -26,6 +26,20 @@ public final class StoryGroups {
     private static final Pattern GET = Pattern.compile("club (?:trades? for|acquires?|acquired) " + PLAYER
             + "(?: (?:in (?:a )?trade )?from (?:the )?[a-z]+)?");
     private static final Pattern TRADED = Pattern.compile(PLAYER + " (?:traded|dealt) to (?:the )?club");
+    // Alert history may join a tentative report to its confirmation, but the UI
+    // should still show the two headlines separately.
+    private static final Pattern TENTATIVE = Pattern.compile(
+            "^club (?:could|might|may|expected to|set to|will) ");
+    private static final Pattern RELEASE = Pattern.compile("club (?:release|releases|cut|cuts|waive|waives) " + PLAYER);
+    private static final Pattern RELEASED = Pattern.compile(PLAYER + " (?:released|cut|waived) by (?:the )?club");
+    private static final Pattern EXTEND = Pattern.compile("club extends? " + PLAYER);
+    private static final String EXTENSION = "(?:a )?(?:[a-z0-9]+ ?year )?(?:contract )?extension";
+    private static final Pattern EXTENDED = Pattern.compile(PLAYER + " signs " + EXTENSION + " with (?:the )?club");
+    private static final Pattern SIGN_EXTENSION = Pattern.compile("club signs? " + PLAYER + " to " + EXTENSION);
+    private static final Pattern SELECT = Pattern.compile("club (?:drafts?|selects?) " + PLAYER
+            + "(?: with (?:the )?no [0-9]+ pick)?");
+    private static final Pattern SELECTED = Pattern.compile(PLAYER + " (?:drafted|selected) by (?:the )?club");
+    private static final Pattern RETIRE = Pattern.compile("club " + PLAYER + " (?:retires|announces retirement)");
     private static final Pattern CIN = Pattern.compile("\\b(?:cincinnati bengals|bengals|cincinnati)\\b");
     private static final Pattern SEA = Pattern.compile("\\b(?:seattle seahawks|seahawks|seattle)\\b");
     private static final Pattern GENERIC = Pattern.compile("\\b(?:new|veteran|former|another|starting|backup|star|"
@@ -35,6 +49,14 @@ public final class StoryGroups {
     private StoryGroups() {}
 
     static String key(ArticleEntity row) {
+        return key(row, false);
+    }
+
+    static String alertKey(ArticleEntity row) {
+        return key(row, true);
+    }
+
+    private static String key(ArticleEntity row, boolean alert) {
         String raw = row.headline().toLowerCase(Locale.US).trim();
         String joined = INTERNAL.matcher(PREFIX.matcher(raw).replaceFirst("")).replaceAll("");
         String text = SEPARATORS.matcher(joined).replaceAll(" ").trim();
@@ -42,6 +64,20 @@ public final class StoryGroups {
         String club = (Team.BENGALS.name().equals(row.team) ? CIN : SEA).matcher(text).replaceAll("club");
         String prefix = row.team + (raw.contains("?") ? "? " : " ");
         if (text.isEmpty() || row.publishedAt == row.fetchedAt) return prefix + "id:" + row.id;
+        if (alert) {
+            club = TENTATIVE.matcher(club).replaceFirst("club ");
+            for (Pattern pattern : new Pattern[]{RELEASE, RELEASED, EXTEND, EXTENDED,
+                    SIGN_EXTENSION, SELECT, SELECTED, RETIRE}) {
+                Matcher match = pattern.matcher(club);
+                if (!match.matches() || GENERIC.matcher(match.group(1)).find()) continue;
+                String action;
+                if (pattern == RELEASE || pattern == RELEASED) action = "release:";
+                else if (pattern == EXTEND || pattern == EXTENDED || pattern == SIGN_EXTENSION) action = "extend:";
+                else if (pattern == SELECT || pattern == SELECTED) action = "draft:";
+                else action = "retire:";
+                return prefix + action + match.group(1);
+            }
+        }
         for (Pattern pattern : new Pattern[]{SIGN, JOIN, GET, TRADED}) {
             Matcher match = pattern.matcher(club);
             if (match.matches() && !GENERIC.matcher(match.group(1)).find()) {
