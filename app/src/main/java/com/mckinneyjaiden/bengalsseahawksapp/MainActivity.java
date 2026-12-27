@@ -1,5 +1,8 @@
 package com.mckinneyjaiden.bengalsseahawksapp;
 
+import com.mckinneyjaiden.bengalsseahawksapp.updates.UpdateDialog;
+import com.mckinneyjaiden.bengalsseahawksapp.updates.UpdateWorker;
+
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
@@ -112,6 +115,10 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             }
         });
         viewModel.refreshOnce();
+        UpdateWorker.schedule(this);
+        if (savedInstanceState == null && UpdateWorker.ACTION.equals(getIntent().getAction())) {
+            showUpdates();
+        }
     }
 
     @Override
@@ -160,6 +167,10 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         super.onDestroy();
     }
 
+    private void showUpdates() {
+        new UpdateDialog().show(getSupportFragmentManager(), "updates");
+    }
+
     private void showAppearance() {
         RadioGroup modes = new RadioGroup(this);
         int pad = Math.round(20 * getResources().getDisplayMetrics().density);
@@ -179,7 +190,12 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         colors.setText(R.string.team_colors);
         colors.setChecked(appearance.getBoolean("colors", true));
         modes.addView(colors);
-        new AlertDialog.Builder(this).setTitle(R.string.appearance).setView(modes)
+        MaterialButton updates = new MaterialButton(this);
+        updates.setText(R.string.check_updates);
+        modes.addView(updates);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+        scroll.addView(modes);
+        AlertDialog settings = new AlertDialog.Builder(this).setTitle(R.string.appearance).setView(scroll)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(R.string.apply, (dialog, which) -> {
                     int index = modes.indexOfChild(modes.findViewById(modes.getCheckedRadioButtonId()));
@@ -188,6 +204,10 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
                     styleHeader(viewModel.getFilter().getValue());
                     getDelegate().setLocalNightMode(night);
                 }).show();
+        updates.setOnClickListener(v -> {
+            settings.dismiss();
+            showUpdates();
+        });
     }
 
     private void styleHeader(NewsViewModel.Filter selected) {

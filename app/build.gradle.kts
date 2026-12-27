@@ -23,14 +23,24 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "1.5"
+        versionCode = 8
+        versionName = "1.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    buildFeatures { buildConfig = true }
+
     buildTypes {
         release {
+            // Personal installation originally signed by Android Studio on this PC.
+            if (providers.gradleProperty("personalUpdate").isPresent) {
+                val existing = signingConfigs.getByName("debug")
+                require(pushEnabled && existing.storeFile?.isFile == true) {
+                    "Personal updates require the existing local key and Firebase configuration"
+                }
+                signingConfig = existing
+            }
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -61,6 +71,7 @@ dependencies {
     implementation("androidx.work:work-runtime:2.10.5")
     implementation("com.github.bumptech.glide:glide:4.16.0")
     implementation("org.jsoup:jsoup:1.18.3")
+    testImplementation("org.json:json:20240303")
     testImplementation(libs.junit)
     testImplementation("net.sf.kxml:kxml2:2.3.0")
     androidTestImplementation(libs.espresso.core)

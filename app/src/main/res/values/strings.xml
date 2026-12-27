@@ -9,7 +9,7 @@
     <string name="empty_feed">No stories yet. Tap refresh to try again.</string>
     <string name="empty_saved">No saved stories yet. Tap a bookmark to save an article.</string>
     <string name="invalid_article_link">This article link cannot be opened.</string>
-    <string name="appearance">Appearance</string>
+    <string name="appearance">Appearance &amp; updates</string>
     <string name="team_colors">Use team colors</string>
     <string name="system">Follow device</string>
     <string name="dark">Dark</string>
@@ -48,4 +48,20 @@
     <string name="breaking_help">Flag recent trades, signings and lasting quarterback changes by headline. With this on, skip routine alerts for the selected teams.</string>
     <string name="push_enabled">Use Firebase for earlier checks between scheduled updates</string>
     <string name="push_failed">Push setup failed. Scheduled refresh is still available.</string>
+    <string name="check_updates">Check for updates</string>
+    <string name="update_title">App updates · v%1$s</string>
+    <string name="update_channel">App updates</string>
+    <string name="update_found">Update available · build %1$d</string>
+    <string name="update_prompt">Tap to review and download the update.</string>
+    <string name="update_checking">Checking GitHub for updates…</string>
+    <string name="update_current">No newer published build is available.</string>
+    <string name="update_check_failed">Couldn’t check for updates. Try again later.</string>
+    <string name="update_failed">Download or verification failed. Check your connection and signing key. Keep your installed app.</string>
+    <string name="update_downloading">Downloading and verifying…</string>
+    <string name="update_download">Download</string>
+    <string name="update_ready">Verified. Android will ask you to confirm the update.</string>
+    <string name="update_permission">Allow installs from this app in Settings, then come back and tap Install.</string>
+    <string name="update_settings">Open settings</string>
+    <string name="update_install">Install</string>
+    <string name="update_blocked">Android could not open the installer or install settings.</string>
 </resources>
