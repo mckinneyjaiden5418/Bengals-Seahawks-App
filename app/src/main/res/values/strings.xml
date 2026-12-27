@@ -42,4 +42,8 @@
     <string name="alerts_saved">Background refresh settings saved.</string>
     <string name="story_title">%1$s · %2$s</string>
     <string name="digest_title">%1$s · %2$d new stories</string>
+    <string name="breaking_badge">BREAKING NEWS</string>
+    <string name="breaking_title">Breaking · %1$s</string>
+    <string name="breaking_only">Breaking news only</string>
+    <string name="breaking_help">Flag recent trades, signings and lasting quarterback changes by headline. With this on, skip routine alerts for the selected teams.</string>
 </resources>

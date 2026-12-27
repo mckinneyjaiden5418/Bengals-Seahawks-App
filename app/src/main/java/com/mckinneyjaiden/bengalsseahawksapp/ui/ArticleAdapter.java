@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.mckinneyjaiden.bengalsseahawksapp.R;
+import com.mckinneyjaiden.bengalsseahawksapp.model.BreakingNews;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 
 import java.text.DateFormat;
@@ -58,6 +59,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
     @Override
     public void onViewRecycled(@NonNull ArticleViewHolder holder) {
+        holder.badge.removeCallbacks(holder.expire);
         Glide.with(holder.photo.getContext().getApplicationContext()).clear(holder.photo);
         super.onViewRecycled(holder);
     }
@@ -80,7 +82,25 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
         holder.bind(getItem(position));
     }
 
+    // Delayed callbacks use uptime, so recheck wall time after sleep or view caching.
+    public void refreshBadges(RecyclerView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            refreshBadge((ArticleViewHolder) list.getChildViewHolder(list.getChildAt(i)));
+        }
+    }
+
+    @Override public void onViewAttachedToWindow(@NonNull ArticleViewHolder holder) {
+        refreshBadge(holder);
+    }
+
+    private void refreshBadge(ArticleViewHolder holder) {
+        int position = holder.getBindingAdapterPosition();
+        if (position != RecyclerView.NO_POSITION) holder.showBadge(getItem(position));
+    }
+
     class ArticleViewHolder extends RecyclerView.ViewHolder {
+        private final View badge;
+        private final Runnable expire;
         private final ImageView photo;
         private final TextView publisher;
         private final TextView title;
@@ -89,11 +109,21 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
         ArticleViewHolder(@NonNull View itemView) {
             super(itemView);
+            badge = itemView.findViewById(R.id.breaking_badge);
+            expire = () -> badge.setVisibility(View.GONE);
             photo = itemView.findViewById(R.id.lead_photo);
             publisher = itemView.findViewById(R.id.publisher);
             title = itemView.findViewById(R.id.article_title);
             metadata = itemView.findViewById(R.id.article_metadata);
             bookmark = itemView.findViewById(R.id.bookmark_button);
+        }
+
+        void showBadge(ArticleEntity article) {
+            badge.removeCallbacks(expire);
+            long now = System.currentTimeMillis();
+            boolean breaking = BreakingNews.matches(article, now);
+            badge.setVisibility(breaking ? View.VISIBLE : View.GONE);
+            if (breaking) badge.postDelayed(expire, article.publishedAt + BreakingNews.WINDOW - now);
         }
 
         void bind(ArticleEntity article) {
@@ -114,6 +144,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                             }
                         });
             }
+            showBadge(article);
             title.setText(article.headline());
             publisher.setText(article.source);
             publisher.setTextColor(accent);
