@@ -18,7 +18,7 @@ python3 news.py --once
 python3 news.py --once
 ```
 
-The first successful read per team records a silent baseline. Later runs show
+The first valid read per source and team records a silent baseline. Later runs show
 new link counts. Without `--send` the service never contacts Firebase and uses
 `preview.sqlite3`. No Python packages are needed for these checks.
 
@@ -84,10 +84,63 @@ the screen locked, then disable push and confirm scheduled checks continue.
 
 - Public topics `news_bengals` and `news_seahawks` carry only a team name and
   `feed_changed`. No token list, article URL or personal filter is sent to the Python service.
-- A successful check compares up to 50 valid links with a 14-day history.
+- A successful check compares up to 50 valid links per feed and team with a 14-day history.
   A failed send is retried on the next cycle while the new item remains present.
   Use one process and a persistent working directory. Deleting the live database
   resets the baseline.
 - Normal-priority messages expire after 15 minutes. Google News indexing, FCM,
   Android power management and WorkManager can all delay delivery. Changing
   a headline on the same URL does not trigger a new signal.
+
+## Upgrading team-news.service for build 12
+
+Wait for the phone upgrade and publication of the verified build-12 tag.
+The existing service only notices Google changes. Without this update, direct
+stories still arrive on manual, scheduled or unrelated push refreshes.
+The new service adds one sequential Seahawks request per cycle and shares
+one ESPN request across teams every 30 minutes. No package, unit, credentials,
+topic or interval changes. A new publisher's first valid result is silent, including zero team matches in a valid ESPN feed.
+Google keeps its existing SQLite keys. Only one hint per team per cycle is sent.
+The phone may still have a cached ESPN response until its own TTL expires.
+
+On the Pi, run in Bash as the service owner with sudo access. These commands
+assume news.py is in the unit's WorkingDirectory. Check ExecStart locally first.
+The dry runs use a temporary database. Restarting resumes **live** delivery.
+
+```bash
+systemctl show team-news.service -p WorkingDirectory -p ExecStart
+(
+  set -eu
+  live=$(systemctl show team-news.service -p WorkingDirectory --value)
+  test -n "$live" && test -f "$live/news.py" || exit 1
+  test ! -e "$live/news.py.pre12"
+  stage=$(mktemp -d)
+  git clone --depth 1 --branch build-12 https://github.com/mckinneyjaiden5418/Bengals-Seahawks-App.git "$stage/repo"
+  cd "$stage/repo/server"
+  python3 -m unittest -v
+  python3 news.py --once
+  python3 news.py --once
+  sudo cp -p "$live/news.py" "$live/news.py.pre12"
+  sudo install -m 0644 news.py "$live/news.py.next"
+  sudo mv "$live/news.py.next" "$live/news.py"
+  sudo systemctl restart team-news.service
+  systemctl is-active team-news.service
+  sudo journalctl -u team-news.service -n 25 --no-pager
+)
+```
+
+Check for silent new source baselines and normal checks after two cycles.
+If the service fails, roll back the script. Keep feeds.sqlite3 in place.
+The previous code ignores the extra source keys.
+
+```bash
+(
+  set -eu
+  live=$(systemctl show team-news.service -p WorkingDirectory --value)
+  test -n "$live" && test -f "$live/news.py.pre12" || exit 1
+  sudo mv "$live/news.py.pre12" "$live/news.py"
+  sudo systemctl restart team-news.service
+  systemctl is-active team-news.service
+  sudo journalctl -u team-news.service -n 25 --no-pager
+)
+```

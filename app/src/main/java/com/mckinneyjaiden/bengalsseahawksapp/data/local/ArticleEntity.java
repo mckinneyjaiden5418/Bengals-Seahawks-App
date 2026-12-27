@@ -2,6 +2,7 @@ package com.mckinneyjaiden.bengalsseahawksapp.data.local;
 
 import androidx.annotation.NonNull;
 import androidx.room.Entity;
+import androidx.room.Ignore;
 import androidx.room.PrimaryKey;
 
 @Entity(tableName = "articles")
@@ -22,6 +23,8 @@ public class ArticleEntity {
     public final boolean bookmarked;
     public String imageUrl;
     public String publisherHost;
+    public String googleUrl;
+    @Ignore public boolean silentImport;
 
     public ArticleEntity(@NonNull String id, @NonNull String url, @NonNull String team,
                          @NonNull String title, @NonNull String source,

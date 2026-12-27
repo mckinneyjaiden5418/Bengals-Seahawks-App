@@ -7,12 +7,24 @@ keeps previously loaded articles available when the device is offline.
 ## Features
 
 - Separate Bengals and Seahawks feeds
-- News aggregation through Google News RSS
+- Google News plus direct ESPN NFL and Seattle Seahawks RSS
 - Local article cache powered by Room
 - Saved articles that persist across app launches
 - Offline access to previously downloaded headlines
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
+
+## Direct feeds (v1.9, build 12)
+
+ESPN NFL adds articles whose headline names the selected team. Seattle also
+gets the club's news feed with publisher photos. Google News remains enabled
+on both tabs. A partial refresh can update one source while another is down.
+The first batch of direct-only articles from each publisher per team is silent.
+Room upgrades from v5 to v6 in place. A matched Google bookmark keeps its ID
+and original redirect on file and opens the publisher URL. Saved still ignores filters.
+
+See the [feed sample and selection notes](FEEDS.md) and
+[optional Pi rollout](server/README.md#upgrading-team-newsservice-for-build-12).
 
 ## Reading and alerts (v1.8.1)
 
@@ -53,7 +65,7 @@ The default suggestions are the club, NFL, ESPN and a local newspaper. Other
 domains appear as stories arrive. **Show all** restores the broad feed without
 forgetting the last trusted list. Saved ignores both teams' filters.
 
-Filtering happens locally on the same Google News results. It uses the exact RSS
+Filtering happens locally on the combined results. It uses the exact RSS
 publisher host, ignoring a leading www. It does not verify claims or fetch every
 story on a publisher's site. Older cached rows without host data are visible in
 All sources and Saved. Refresh to populate domains for current stories.
@@ -200,7 +212,7 @@ observes database changes through LiveData.
 
 ## Data sources
 
-Headlines are discovered through Google News RSS searches for each team. Articles
+Headlines come from team searches on Google News and selected publisher RSS feeds. Articles
 remain the property of their respective publishers and open on the publisher's
 website. This project is not affiliated with the Cincinnati Bengals, Seattle
 Seahawks, NFL, or Google.

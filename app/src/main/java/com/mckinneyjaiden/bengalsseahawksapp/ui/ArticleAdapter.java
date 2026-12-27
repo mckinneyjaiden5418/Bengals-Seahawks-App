@@ -53,6 +53,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
 
                 private boolean sameArticle(ArticleEntity oldItem, ArticleEntity newItem) {
                     return Objects.equals(oldItem.imageUrl, newItem.imageUrl)
+                            && oldItem.url.equals(newItem.url)
                             && oldItem.title.equals(newItem.title)
                             && oldItem.source.equals(newItem.source)
                             && oldItem.publishedAt == newItem.publishedAt
