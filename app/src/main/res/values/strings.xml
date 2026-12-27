@@ -46,4 +46,6 @@
     <string name="breaking_title">Breaking · %1$s</string>
     <string name="breaking_only">Breaking news only</string>
     <string name="breaking_help">Flag recent trades, signings and lasting quarterback changes by headline. With this on, skip routine alerts for the selected teams.</string>
+    <string name="push_enabled">Use Firebase for earlier checks between scheduled updates</string>
+    <string name="push_failed">Push setup failed. Scheduled refresh is still available.</string>
 </resources>

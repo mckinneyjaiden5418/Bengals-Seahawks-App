@@ -110,7 +110,15 @@ current trusted publishers. Tap a notice to open that team's feed.
 Only stories first inserted by background refresh qualify. Stories already
 loaded in the foreground, undated items, items published before enabling the
 team and items over two hours old are skipped. A newer digest replaces the
-previous notification of the same kind for that team. This is periodic polling, not live push.
+previous notification of the same kind for that team. The default APK uses periodic polling.
+
+## Optional earlier checks with Firebase
+
+See [the server and phone setup guide](server/README.md). A Python process
+monitors the same team feeds every two minutes by default. Firebase Cloud
+Messaging (FCM) can prompt a fresh download when new links appear. The app
+keeps its own publisher, breaking-news and notification settings. No Firebase
+project is required for the default APK.
 
 ## Architecture
 
