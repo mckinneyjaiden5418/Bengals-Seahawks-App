@@ -25,6 +25,7 @@ import java.util.concurrent.TimeUnit;
 
 public final class NewsWorker extends Worker {
     private static final String WORK = "team-news";
+    static final String ONLY_BREAKING = "only_breaking";
     static final String MINUTES = "interval";
 
     public NewsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -35,11 +36,14 @@ public final class NewsWorker extends Worker {
         return context.getSharedPreferences("alerts", Context.MODE_PRIVATE);
     }
 
-    static synchronized void configure(Context context, int minutes, boolean bengals, boolean seahawks) {
+    static synchronized void configure(Context context, int minutes, boolean bengals, boolean seahawks,
+                                       boolean breakingOnly) {
         SharedPreferences settings = prefs(context);
-        SharedPreferences.Editor edit = settings.edit().putInt(MINUTES, minutes);
+        SharedPreferences.Editor edit = settings.edit().putInt(MINUTES, minutes)
+                .putBoolean(ONLY_BREAKING, breakingOnly);
         for (Team team : Team.values()) {
             boolean enabled = minutes > 0 && (team == Team.BENGALS ? bengals : seahawks);
+            if (enabled && breakingOnly) NewsAlerts.cancelRoutine(context, team);
             if (enabled && !settings.contains(team.name())) {
                 edit.putLong(team.name(), System.currentTimeMillis());
             } else if (!enabled) {
@@ -77,11 +81,15 @@ public final class NewsWorker extends Worker {
             synchronized (NewsWorker.class) {
                 if (isStopped() || settings.getInt(MINUTES, 0) == 0) return Result.success();
                 SharedPreferences sources = context.getSharedPreferences("sources", Context.MODE_PRIVATE);
+                long now = System.currentTimeMillis();
                 List<ArticleEntity> eligible = AlertPolicy.select(inserted, team,
-                        settings.getLong(team.name(), 0), System.currentTimeMillis(),
+                        settings.getLong(team.name(), 0), now,
                         sources.getBoolean("only_" + team, false),
                         sources.getStringSet("domains_" + team, Sources.defaults(team)));
-                if (!eligible.isEmpty()) NewsAlerts.post(context, team, eligible);
+                AlertPolicy.Batches batches = new AlertPolicy.Batches(eligible,
+                        settings.getBoolean(ONLY_BREAKING, false), now);
+                if (!batches.routine.isEmpty()) NewsAlerts.post(context, team, batches.routine, false);
+                if (!batches.breaking.isEmpty()) NewsAlerts.post(context, team, batches.breaking, true);
             }
         }
         return failed && getRunAttemptCount() == 0 ? Result.retry() : Result.success();

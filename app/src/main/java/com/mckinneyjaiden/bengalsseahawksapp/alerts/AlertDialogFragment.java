@@ -60,6 +60,8 @@ public class AlertDialogFragment extends DialogFragment {
         showBlocked(view);
         Spinner interval = view.findViewById(R.id.interval);
         CheckBox cin = view.findViewById(R.id.notify_bengals);
+        CheckBox only = view.findViewById(R.id.breaking_only);
+        only.setChecked(prefs.getBoolean(NewsWorker.ONLY_BREAKING, false));
         CheckBox sea = view.findViewById(R.id.notify_seahawks);
         int minutes = prefs.getInt(NewsWorker.MINUTES, 0);
         for (int i = 0; i < MINUTES.length; i++) {
@@ -72,6 +74,7 @@ public class AlertDialogFragment extends DialogFragment {
             @Override public void onItemSelected(AdapterView<?> parent, View v, int index, long id) {
                 cin.setEnabled(index != 0);
                 sea.setEnabled(index != 0);
+                only.setEnabled(index != 0);
             }
         });
         AlertDialog dialog = new AlertDialog.Builder(requireContext())
@@ -83,7 +86,7 @@ public class AlertDialogFragment extends DialogFragment {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> request(true));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 int selected = MINUTES[interval.getSelectedItemPosition()];
-                NewsWorker.configure(requireContext(), selected, cin.isChecked(), sea.isChecked());
+                NewsWorker.configure(requireContext(), selected, cin.isChecked(), sea.isChecked(), only.isChecked());
                 if (selected != 0 && (cin.isChecked() || sea.isChecked())) request(false);
                 else {
                     testing = false;
@@ -139,7 +142,9 @@ public class AlertDialogFragment extends DialogFragment {
         if (!isAdded() || getDialog() == null) return;
         if (testing) {
             Team team = Team.valueOf(requireArguments().getString("team"));
-            boolean posted = granted && NewsAlerts.post(requireContext(), team, Collections.emptyList());
+            CheckBox only = requireDialog().findViewById(R.id.breaking_only);
+            boolean posted = granted && NewsAlerts.post(requireContext(), team, Collections.emptyList(),
+                    only.isChecked());
             updateWarning(new StringBuilder(posted ? "" : team.getDisplayName()));
         } else {
             checkChannels();

@@ -24,6 +24,11 @@ public final class NewsAlerts {
     private NewsAlerts() {}
 
     static void cancel(Context context, Team team) {
+        cancelRoutine(context, team);
+        context.getSystemService(NotificationManager.class).cancel(team.ordinal() + 11);
+    }
+
+    static void cancelRoutine(Context context, Team team) {
         context.getSystemService(NotificationManager.class).cancel(team.ordinal() + 1);
     }
 
@@ -45,13 +50,13 @@ public final class NewsAlerts {
     }
 
     // An empty batch is used only for the explicit Test button.
-    static boolean post(Context context, Team team, List<ArticleEntity> rows) {
+    static boolean post(Context context, Team team, List<ArticleEntity> rows, boolean breaking) {
         if (!available(context, team)) return false;
         NotificationManager manager = context.getSystemService(NotificationManager.class);
         String channel = "news." + team.name();
         String name = team.getDisplayName();
         boolean test = rows.isEmpty();
-        int id = team.ordinal() + (test ? 101 : 1);
+        int id = team.ordinal() + (test ? 101 : breaking ? 11 : 1);
         Intent target = new Intent(context, MainActivity.class).putExtra(EXTRA_TEAM, team.name())
                 .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent tap = PendingIntent.getActivity(context, id, target,
@@ -59,10 +64,11 @@ public final class NewsAlerts {
         String title = test ? context.getString(R.string.test_title, name)
                 : rows.size() == 1 ? context.getString(R.string.story_title, name, rows.get(0).source)
                 : context.getString(R.string.digest_title, name, rows.size());
+        if (breaking) title = context.getString(R.string.breaking_title, title);
         String text = test ? context.getString(R.string.test_text) : rows.get(0).headline();
         NotificationCompat.Builder alert = new NotificationCompat.Builder(context, channel)
                 .setSmallIcon(R.drawable.ic_alert).setContentTitle(title).setContentText(text)
-                .setColor(team == Team.BENGALS ? 0xfffb4f14 : 0xff002244)
+                .setColor(breaking ? 0xffbd1426 : team == Team.BENGALS ? 0xfffb4f14 : 0xff002244)
                 .setContentIntent(tap).setAutoCancel(true)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text));
         if (rows.size() > 1) {

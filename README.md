@@ -81,6 +81,18 @@ The local APK is in `app/build/outputs/apk/debug/app-debug.apk`.
    team and headlines. Save a story, refresh, reopen offline and check Saved.
    Reconnect and open the link in your browser.
 
+## Breaking news
+
+Recent headlines that describe a trade, signing or lasting quarterback change
+get a red BREAKING NEWS badge for 24 hours after publication. This is a local
+headline heuristic. It can miss indirect wording or misread a headline. Rumors,
+hypothetical moves and temporary game substitutions are intentionally excluded.
+
+Eligible breaking stories get a separate notification in the team's existing
+Android channel. Under Alerts, check **Breaking news only** to mute routine
+digests. With the box checked, **Test** previews a breaking notification.
+The same team choices, publisher filters, permission and polling interval apply.
+
 ## Background refresh and alerts
 
 Tap **Alerts** on either team tab. Choose 15, 30 or 60 minutes, check the teams
@@ -98,7 +110,7 @@ current trusted publishers. Tap a notice to open that team's feed.
 Only stories first inserted by background refresh qualify. Stories already
 loaded in the foreground, undated items, items published before enabling the
 team and items over two hours old are skipped. A newer digest replaces the
-previous notification for that team. This is periodic polling, not live push.
+previous notification of the same kind for that team. This is periodic polling, not live push.
 
 ## Architecture
 

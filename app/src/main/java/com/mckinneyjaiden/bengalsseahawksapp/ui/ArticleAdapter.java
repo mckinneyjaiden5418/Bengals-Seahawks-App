@@ -17,6 +17,7 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.mckinneyjaiden.bengalsseahawksapp.R;
+import com.mckinneyjaiden.bengalsseahawksapp.model.BreakingNews;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
 
 import java.text.DateFormat;
@@ -58,6 +59,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
     @Override
     public void onViewRecycled(@NonNull ArticleViewHolder holder) {
+        holder.badge.removeCallbacks(holder.expire);
         Glide.with(holder.photo.getContext().getApplicationContext()).clear(holder.photo);
         super.onViewRecycled(holder);
     }
@@ -81,6 +83,8 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
     }
 
     class ArticleViewHolder extends RecyclerView.ViewHolder {
+        private final View badge;
+        private final Runnable expire;
         private final ImageView photo;
         private final TextView publisher;
         private final TextView title;
@@ -89,6 +93,8 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
 
         ArticleViewHolder(@NonNull View itemView) {
             super(itemView);
+            badge = itemView.findViewById(R.id.breaking_badge);
+            expire = () -> badge.setVisibility(View.GONE);
             photo = itemView.findViewById(R.id.lead_photo);
             publisher = itemView.findViewById(R.id.publisher);
             title = itemView.findViewById(R.id.article_title);
@@ -114,6 +120,11 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                             }
                         });
             }
+            badge.removeCallbacks(expire);
+            long now = System.currentTimeMillis();
+            boolean breaking = BreakingNews.matches(article, now);
+            badge.setVisibility(breaking ? View.VISIBLE : View.GONE);
+            if (breaking) badge.postDelayed(expire, article.publishedAt + BreakingNews.WINDOW - now);
             title.setText(article.headline());
             publisher.setText(article.source);
             publisher.setTextColor(accent);

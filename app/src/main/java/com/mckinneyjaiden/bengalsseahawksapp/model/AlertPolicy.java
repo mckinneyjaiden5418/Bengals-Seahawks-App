@@ -26,4 +26,17 @@ public final class AlertPolicy {
         result.sort((a, b) -> Long.compare(b.publishedAt, a.publishedAt));
         return result;
     }
+
+    /** Route each eligible story to one notification at most. */
+    public static final class Batches {
+        public final List<ArticleEntity> breaking = new ArrayList<>();
+        public final List<ArticleEntity> routine = new ArrayList<>();
+
+        public Batches(List<ArticleEntity> eligible, boolean breakingOnly, long now) {
+            for (ArticleEntity row : eligible) {
+                if (BreakingNews.matches(row, now)) breaking.add(row);
+                else if (!breakingOnly) routine.add(row);
+            }
+        }
+    }
 }
