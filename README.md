@@ -127,10 +127,23 @@ The local APK is in `app/build/outputs/apk/debug/app-debug.apk`.
 
 ## Breaking news
 
-Recent headlines that describe a trade, signing or lasting quarterback change
-get a red BREAKING NEWS badge for 24 hours after publication. This is a local
-headline heuristic. It can miss indirect wording or misread a headline. Rumors,
-hypothetical moves and temporary game substitutions are intentionally excluded.
+In v1.10 the red **BREAKING NEWS** badge and alerts use the same local headline
+rules. They recognize reported trades, signings, extensions, releases,
+retirements, season-ending injuries, coaching hires and firings, lasting
+starting quarterback changes and actual draft selections. For example, benching
+a starting quarterback for the season qualifies. A backup finishing a blowout
+doesn't. The badge expires exactly 24 hours after publication. Missing or
+future timestamps don't qualify. Background alerts still use the shorter
+two-hour window and your publisher and team settings.
+
+The app relies on headline wording alone. It cannot verify a publisher's claim.
+It skips common rumors, proposals, mock drafts, recaps and negations. Ambiguous
+phrasing, city names, player-only headlines or changed quarterback names can
+cause mistakes. Practice-squad and futures deals stay routine. Matching named
+moves can share an alert across publishers even if their articles stay separate.
+A new report can upgrade a routine alert once within the 12-hour history.
+An edit to an already cached article alone does not trigger an alert.
+No server change or additional service is needed for v1.10.
 
 Eligible breaking stories get a separate notification in the team's existing
 Android channel. Under Alerts, check **Breaking news only** to mute routine

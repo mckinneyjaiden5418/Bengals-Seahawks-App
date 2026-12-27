@@ -64,7 +64,7 @@ public class StoryGroupsTest {
     }
 
     private AlertPolicy.Batches filter(StoryHistory history, ArticleEntity... rows) {
-        AlertPolicy.Batches batches = new AlertPolicy.Batches(Arrays.asList(rows), false, NOW);
+        AlertPolicy.Batches batches = new AlertPolicy.Batches(Arrays.asList(rows), false);
         history.filter(batches);
         return batches;
     }
@@ -80,6 +80,46 @@ public class StoryGroupsTest {
         assertTrue(filter(restarted, second).breaking.isEmpty());
         StoryHistory expired = new StoryHistory(history.snapshot(), NOW + StoryGroups.WINDOW);
         assertEquals(1, filter(expired, second).breaking.size());
+    }
+
+    @Test public void speculativeReportUpgradesOnceAcrossPublishersAndRestarts() {
+        ArticleEntity rumor = row("a", "Bengals could sign QB Joe Flacco", NOW - 3);
+        ArticleEntity confirmation = row("b", SECOND, NOW - 2);
+        ArticleEntity followUp = row("c", DEAL, NOW - 1);
+        StoryHistory history = new StoryHistory(Collections.emptySet(), NOW);
+        AlertPolicy.Batches initial = filter(history, rumor);
+        assertEquals(Collections.singletonList(rumor), initial.routine);
+        history.delivered(initial.routine, false);
+
+        StoryHistory next = new StoryHistory(history.snapshot(), NOW + 1);
+        AlertPolicy.Batches upgrade = filter(next, confirmation, followUp);
+        assertEquals(Collections.singletonList(confirmation), upgrade.breaking);
+        next.delivered(upgrade.breaking, true);
+        StoryHistory restored = new StoryHistory(next.snapshot(), NOW + 2);
+        assertTrue(filter(restored, followUp).breaking.isEmpty());
+        assertTrue(filter(restored, rumor).routine.isEmpty());
+        AlertPolicy.Batches concurrent = filter(new StoryHistory(Collections.emptySet(), NOW), rumor, confirmation);
+        assertTrue(concurrent.routine.isEmpty());
+        assertEquals(Collections.singletonList(confirmation), concurrent.breaking);
+    }
+
+    @Test public void newCategoriesSuppressEquivalentReportsButNotDistinctMoves() {
+        for (String[] pair : new String[][]{
+                {"Bengals release WR Jay West", "Jay West released by Cincinnati"},
+                {"Bengals extend WR Jay West", "Jay West signs extension with Bengals"},
+                {"Bengals sign Jay West to three-year extension", "Bengals extend Jay West"},
+                {"Bengals select WR Jay West", "Jay West drafted by Cincinnati"},
+                {"Bengals WR Jay West retires", "Bengals WR Jay West announces retirement"}
+        }) {
+            StoryHistory history = new StoryHistory(Collections.emptySet(), NOW);
+            ArticleEntity first = row("a", pair[0], NOW - 2);
+            ArticleEntity second = row("b", pair[1], NOW - 1);
+            assertTrue(pair[1], BreakingNews.matches(second, NOW));
+            assertEquals(Collections.singletonList(first), filter(history, first, second).breaking);
+            history.delivered(Collections.singletonList(first), true);
+            assertTrue(filter(new StoryHistory(history.snapshot(), NOW + 1), second).breaking.isEmpty());
+            assertEquals(1, filter(history, row("c", "Bengals sign WR Jay West", NOW - 1)).breaking.size());
+        }
     }
 
     @Test public void breakingCanUpgradeRoutineButCannotRepeat() {

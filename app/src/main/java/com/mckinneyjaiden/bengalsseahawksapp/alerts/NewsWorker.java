@@ -105,7 +105,7 @@ public final class NewsWorker extends Worker {
                         sources.getBoolean("only_" + team, false),
                         sources.getStringSet("domains_" + team, Sources.defaults(team)));
                 AlertPolicy.Batches batches = new AlertPolicy.Batches(eligible,
-                        settings.getBoolean(ONLY_BREAKING, false), now);
+                        settings.getBoolean(ONLY_BREAKING, false));
                 String key = "story_history_" + team.name();
                 StoryHistory history = new StoryHistory(settings.getStringSet(key, Collections.emptySet()), now);
                 history.filter(batches);

@@ -37,13 +37,15 @@ public final class StoryHistory {
     }
 
     private boolean duplicate(ArticleEntity row, boolean breaking, Set<String> selected) {
-        String key = StoryGroups.key(row);
+        String key = StoryGroups.alertKey(row);
         Long previous = sent.get(key);
+        // Also honor unexpired headline keys written by earlier builds.
+        if (previous == null) previous = sent.get(StoryGroups.key(row));
         return (previous != null && (previous > 0 || !breaking)) || !selected.add(key);
     }
 
     public void delivered(List<ArticleEntity> rows, boolean breaking) {
-        for (ArticleEntity row : rows) sent.put(StoryGroups.key(row), breaking ? now : -now);
+        for (ArticleEntity row : rows) sent.put(StoryGroups.alertKey(row), breaking ? now : -now);
     }
 
     public Set<String> snapshot() {

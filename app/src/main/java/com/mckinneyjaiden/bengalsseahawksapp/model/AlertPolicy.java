@@ -32,9 +32,9 @@ public final class AlertPolicy {
         public final List<ArticleEntity> breaking = new ArrayList<>();
         public final List<ArticleEntity> routine = new ArrayList<>();
 
-        public Batches(List<ArticleEntity> eligible, boolean breakingOnly, long now) {
+        public Batches(List<ArticleEntity> eligible, boolean breakingOnly) {
             for (ArticleEntity row : eligible) {
-                if (BreakingNews.matches(row, now)) breaking.add(row);
+                if (BreakingNews.classify(row) != BreakingNews.Category.NONE) breaking.add(row);
                 else if (!breakingOnly) routine.add(row);
             }
         }
