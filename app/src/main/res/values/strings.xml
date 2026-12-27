@@ -64,4 +64,10 @@
     <string name="update_settings">Open settings</string>
     <string name="update_install">Install</string>
     <string name="update_blocked">Android could not open the installer or install settings.</string>
+    <plurals name="more_reports">
+        <item quantity="one">Show %1$d more report</item>
+        <item quantity="other">Show %1$d more reports</item>
+    </plurals>
+    <string name="hide_reports">Hide other reports</string>
+    <string name="report_action">%1$s from %2$s · %3$s</string>
 </resources>

@@ -20,6 +20,9 @@ import com.mckinneyjaiden.bengalsseahawksapp.model.AlertPolicy;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
+import com.mckinneyjaiden.bengalsseahawksapp.model.StoryHistory;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
@@ -102,8 +105,16 @@ public final class NewsWorker extends Worker {
                         sources.getStringSet("domains_" + team, Sources.defaults(team)));
                 AlertPolicy.Batches batches = new AlertPolicy.Batches(eligible,
                         settings.getBoolean(ONLY_BREAKING, false), now);
-                if (!batches.routine.isEmpty()) NewsAlerts.post(context, team, batches.routine, false);
-                if (!batches.breaking.isEmpty()) NewsAlerts.post(context, team, batches.breaking, true);
+                String key = "story_history_" + team.name();
+                StoryHistory history = new StoryHistory(settings.getStringSet(key, Collections.emptySet()), now);
+                history.filter(batches);
+                if (!batches.breaking.isEmpty() && NewsAlerts.post(context, team, batches.breaking, true)) {
+                    history.delivered(batches.breaking, true);
+                }
+                if (!batches.routine.isEmpty() && NewsAlerts.post(context, team, batches.routine, false)) {
+                    history.delivered(batches.routine, false);
+                }
+                settings.edit().putStringSet(key, history.snapshot()).apply();
             }
         }
         return failed && getRunAttemptCount() == 0 ? Result.retry() : Result.success();
