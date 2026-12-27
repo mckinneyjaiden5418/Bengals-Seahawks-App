@@ -14,7 +14,11 @@ keeps previously loaded articles available when the device is offline.
 - Links open in the device's default browser
 - Manual refresh with clear loading and error feedback
 
-## Reading and alerts (v1.8)
+## Reading and alerts (v1.8.1)
+
+Upgrade in place with build 11 from either v1.8 installer or v1.7. Build 11
+removes unread indicators and the local opened flag, retaining saved reports.
+Avoid installing an older build 10 over another build 10.
 
 Pull down at the top of either team feed and release to refresh. The toolbar
 button remains available. Saved is local. Recent articles show relative times.
