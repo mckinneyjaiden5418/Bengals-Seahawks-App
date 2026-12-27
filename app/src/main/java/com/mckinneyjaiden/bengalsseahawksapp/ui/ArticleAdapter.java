@@ -82,6 +82,22 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
         holder.bind(getItem(position));
     }
 
+    // Delayed callbacks use uptime, so recheck wall time after sleep or view caching.
+    public void refreshBadges(RecyclerView list) {
+        for (int i = 0; i < list.getChildCount(); i++) {
+            refreshBadge((ArticleViewHolder) list.getChildViewHolder(list.getChildAt(i)));
+        }
+    }
+
+    @Override public void onViewAttachedToWindow(@NonNull ArticleViewHolder holder) {
+        refreshBadge(holder);
+    }
+
+    private void refreshBadge(ArticleViewHolder holder) {
+        int position = holder.getBindingAdapterPosition();
+        if (position != RecyclerView.NO_POSITION) holder.showBadge(getItem(position));
+    }
+
     class ArticleViewHolder extends RecyclerView.ViewHolder {
         private final View badge;
         private final Runnable expire;
@@ -102,6 +118,14 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
             bookmark = itemView.findViewById(R.id.bookmark_button);
         }
 
+        void showBadge(ArticleEntity article) {
+            badge.removeCallbacks(expire);
+            long now = System.currentTimeMillis();
+            boolean breaking = BreakingNews.matches(article, now);
+            badge.setVisibility(breaking ? View.VISIBLE : View.GONE);
+            if (breaking) badge.postDelayed(expire, article.publishedAt + BreakingNews.WINDOW - now);
+        }
+
         void bind(ArticleEntity article) {
             Glide.with(itemView).clear(photo);
             photo.setVisibility(View.GONE);
@@ -120,11 +144,7 @@ public class ArticleAdapter extends ListAdapter<ArticleEntity, ArticleAdapter.Ar
                             }
                         });
             }
-            badge.removeCallbacks(expire);
-            long now = System.currentTimeMillis();
-            boolean breaking = BreakingNews.matches(article, now);
-            badge.setVisibility(breaking ? View.VISIBLE : View.GONE);
-            if (breaking) badge.postDelayed(expire, article.publishedAt + BreakingNews.WINDOW - now);
+            showBadge(article);
             title.setText(article.headline());
             publisher.setText(article.source);
             publisher.setTextColor(accent);

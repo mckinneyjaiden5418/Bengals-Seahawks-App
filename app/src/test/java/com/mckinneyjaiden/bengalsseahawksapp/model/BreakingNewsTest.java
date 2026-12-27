@@ -37,7 +37,9 @@ public class BreakingNewsTest {
 
     @Test public void ignoresSpeculationRetrospectivesAndTemporarySubstitutions() {
         for (String headline : Arrays.asList("Bengals trade rumors intensify",
-                "Bengals trade deadline tracker", "Bengals trade punches with Steelers", "Should Bengals sign free agent guard?",
+                "Bengals trade deadline tracker", "Bengals trade punches with Steelers",
+                "Bengals trade touchdowns with Ravens", "Bengals name new starting QB for Sunday",
+                "Bengals name new starting quarterback for one game", "Should Bengals sign free agent guard?",
                 "Bengals sign CB to practice squad", "Bengals trade up in mock draft",
                 "Joe Burrow benched for Joe Flacco in a blowout",
                 "Bengals bench Joe Burrow for the season opener",
@@ -47,6 +49,10 @@ public class BreakingNewsTest {
                 "Bengals trade for guard pays off", "Bengals could bench Burrow for the season")) {
             assertFalse(headline, BreakingNews.matches(row(Team.BENGALS, headline), NOW));
         }
+    }
+
+    @Test public void scoringExchangesAreNotRosterMoves() {
+        assertFalse(BreakingNews.matches(row(Team.SEAHAWKS, "Seahawks trade field goals with Rams"), NOW));
     }
 
     @Test public void flagsExpireAndDoNotBypassSourceOrAlertRules() {

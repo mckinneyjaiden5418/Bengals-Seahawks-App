@@ -19,12 +19,15 @@ public final class BreakingNews {
             + "|pays off|regrets?|report card|proposes?|shouldn t|couldn t|eyeing|trade deadline preview"
             + "|odds|scenario|wishlist|watch list|trade price|trade plan|trade pitch|trade possibilities"
             + "|trade talks|trade speculation|trade update|trade target"
-            + "|trade for .{1,40} (?:looks|still|is paying)|trade punches|trade blows|trade wins");
+            + "|trade for .{1,40} (?:looks|still|is paying)|trade punches|trade blows|trade wins"
+            + "|trad(?:e|es|ed|ing) (?:early |late )?(?:touchdowns|scores|field goals|tds|punts|turnovers|leads|interceptions|points)");
     private static final Pattern MINOR = words(
             "practice squad|futures? contracts?|reserve futures?|undrafted|udfa|camp invite|tryout"
             + "|re signs?|re signed|extension|draft picks? swap|trade up|trade down|trade back");
     private static final Pattern GAME = words(
-            "blowout|garbage time|fourth quarter|4th quarter|final minutes|second half|halftime"
+            "for (?:this |next )?(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday|today|tonight|one game)"
+            + "|one game|temporarily|interim|spot start|this weekend|for now|for a game|for the next game"
+            + "|blowout|garbage time|fourth quarter|4th quarter|final minutes|second half|halftime"
             + "|mid game|midgame|rest of (the )?game|for the game|in game|late in|in relief|mop up|kneel down"
             + "|big lead|comfortable lead|lopsided|season opener|season finale|season debut|for week [0-9]+|this week|preseason|during (the )?game|on (the )?final drive");
     private static final Pattern LASTING = words(

@@ -2,7 +2,7 @@ name: Android checks
 
 on:
   pull_request:
-    branches: [master, codex/background-news]
+    branches: [master]
   push:
     branches: [master]
   workflow_dispatch:

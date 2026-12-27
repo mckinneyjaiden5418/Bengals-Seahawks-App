@@ -149,6 +149,12 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        adapter.refreshBadges(findViewById(R.id.article_list));
+    }
+
+    @Override
     protected void onDestroy() {
         sourceControls.close();
         super.onDestroy();
