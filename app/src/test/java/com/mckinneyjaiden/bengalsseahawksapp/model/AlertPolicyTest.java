@@ -26,6 +26,13 @@ public class AlertPolicyTest {
                 Collections.singleton("nfl.com"));
     }
 
+    @Test public void firstPublisherImportIsSilentEvenWhenFresh() {
+        ArticleEntity seed = story("espn.com", NOW - 30);
+        seed.silentImport = true;
+        ArticleEntity next = story("espn.com", NOW - 10);
+        assertEquals(Collections.singletonList(next), select(1, false, seed, next));
+    }
+
     @Test public void skipsDisabledPreActivationFutureAndFallbackDates() {
         ArticleEntity current = story("nfl.com", NOW - 10);
         assertTrue(select(0, false, current).isEmpty());

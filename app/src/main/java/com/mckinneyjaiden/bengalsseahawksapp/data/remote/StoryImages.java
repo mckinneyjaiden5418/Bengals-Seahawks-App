@@ -60,7 +60,7 @@ final class StoryImages {
         }
         for (ArticleEntity row : rows) {
             if (row.imageUrl != null) continue;
-            String id = storyId(row.url);
+            String id = storyId(row.googleUrl == null ? row.url : row.googleUrl);
             String candidate = byId.get(id);
             String title = row.headline();
             if (candidate == null && counts.get(title) == 1

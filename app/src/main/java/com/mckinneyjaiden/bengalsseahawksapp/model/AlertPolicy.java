@@ -17,7 +17,7 @@ public final class AlertPolicy {
         if (enabledAt <= 0) return result;
         long cutoff = Math.max(enabledAt, now - TimeUnit.HOURS.toMillis(2));
         for (ArticleEntity row : inserted) {
-            if (!team.name().equals(row.team) || row.publishedAt <= cutoff || row.publishedAt > now
+            if (row.silentImport || !team.name().equals(row.team) || row.publishedAt <= cutoff || row.publishedAt > now
                     || row.publishedAt == row.fetchedAt || !Sources.visible(row, false, trusted, allowed)) {
                 continue;
             }

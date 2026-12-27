@@ -9,7 +9,7 @@ import androidx.room.Database;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
 
-@Database(entities = {ArticleEntity.class}, version = 5, exportSchema = false)
+@Database(entities = {ArticleEntity.class, FeedBaseline.class}, version = 6, exportSchema = false)
 public abstract class NewsDatabase extends RoomDatabase {
     private static volatile NewsDatabase instance;
 
@@ -35,6 +35,13 @@ public abstract class NewsDatabase extends RoomDatabase {
         }
     };
 
+    static final Migration DIRECT_FEEDS = new Migration(5, 6) {
+        @Override public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE articles ADD COLUMN googleUrl TEXT");
+            db.execSQL("CREATE TABLE feed_baselines (source TEXT NOT NULL PRIMARY KEY)");
+        }
+    };
+
     public abstract ArticleDao articleDao();
 
     public static NewsDatabase getInstance(Context context) {
@@ -55,7 +62,7 @@ public abstract class NewsDatabase extends RoomDatabase {
                         public void migrate(@NonNull SupportSQLiteDatabase db) {
                             db.execSQL("ALTER TABLE articles ADD COLUMN publisherHost TEXT");
                         }
-                    }, FROM_STANDARD, FROM_OPENED).build();
+                    }, FROM_STANDARD, FROM_OPENED, DIRECT_FEEDS).build();
                 }
             }
         }
