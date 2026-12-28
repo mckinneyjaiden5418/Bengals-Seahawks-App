@@ -1,5 +1,6 @@
 package com.mckinneyjaiden.bengalsseahawksapp.ui;
 
+import android.os.Bundle;
 import android.text.format.DateUtils;
 import com.mckinneyjaiden.bengalsseahawksapp.model.StoryTime;
 import android.view.LayoutInflater;
@@ -20,6 +21,7 @@ import com.mckinneyjaiden.bengalsseahawksapp.model.StoryGroups.Group;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
+import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,7 +34,7 @@ import java.util.Date;
 
 public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleViewHolder> {
     public interface Listener {
-        void onOpen(ArticleEntity article);
+        void onOpen(ArticleEntity article, boolean external);
         void onToggleBookmark(ArticleEntity article);
     }
 
@@ -62,17 +64,23 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
             };
 
     private final Listener listener;
+    private final LinearLayoutManager layout;
+    private Bundle pendingPosition;
     private int accent;
     private List<Group> groups = new ArrayList<>();
     private final Set<String> expanded = new HashSet<>();
 
     void showGroups(List<Group> next) {
         groups = next;
-        Set<String> available = new HashSet<>();
-        for (Group group : groups) {
-            if (!group.others.isEmpty()) available.add(group.lead.id);
+        Set<String> keepVisible = new HashSet<>(expanded);
+        if (pendingPosition != null) {
+            keepVisible.addAll(pendingPosition.getStringArrayList("expanded"));
+            keepVisible.addAll(pendingPosition.getStringArrayList("visibleReports"));
+        } else {
+            keepVisible.addAll(visibleReports());
         }
-        expanded.retainAll(available);
+        expanded.clear();
+        expanded.addAll(FeedPosition.expandedLeads(next, keepVisible));
         if (next.isEmpty()) submitList(null);
         else rebuild();
     }
@@ -85,7 +93,13 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
                 for (ArticleEntity report : group.others) visible.add(new Group(report));
             }
         }
-        submitList(visible);
+        submitList(visible, () -> {
+            if (pendingPosition == null) return;
+            int index = FeedPosition.index(visible, pendingPosition.getString("anchor"),
+                    pendingPosition.getInt("index"));
+            layout.scrollToPositionWithOffset(index, pendingPosition.getInt("offset"));
+            pendingPosition = null;
+        });
     }
 
     public void setAccent(int color) {
@@ -102,9 +116,47 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
         super.onViewRecycled(holder);
     }
 
-    public ArticleAdapter(Listener listener) {
+    public ArticleAdapter(Listener listener, RecyclerView list, Bundle state) {
         super(DIFF);
         this.listener = listener;
+        layout = (LinearLayoutManager) list.getLayoutManager();
+        // Restore by article ID after Room and grouping finish, instead of by stale row number.
+        list.setSaveEnabled(false);
+        if (state != null) pendingPosition = state.getBundle("feedPosition");
+    }
+
+    public void clearPosition() {
+        pendingPosition = null;
+        expanded.clear();
+    }
+
+    private List<String> visibleReports() {
+        List<String> ids = new ArrayList<>();
+        int first = layout.findFirstVisibleItemPosition();
+        int last = Math.min(layout.findLastVisibleItemPosition(), getItemCount() - 1);
+        for (int i = first; i >= 0 && i <= last; i++) {
+            // A collapsed lead should stay collapsed. Secondary rows have no children.
+            if (getItem(i).others.isEmpty()) ids.add(getItem(i).lead.id);
+        }
+        return ids;
+    }
+
+    public void savePosition(Bundle state) {
+        if (pendingPosition != null) {
+            state.putBundle("feedPosition", pendingPosition);
+            return;
+        }
+        int index = layout.findFirstVisibleItemPosition();
+        if (index < 0 || index >= getItemCount()) return;
+        View top = layout.findViewByPosition(index);
+        if (top == null) return;
+        Bundle position = new Bundle();
+        position.putStringArrayList("expanded", new ArrayList<>(expanded));
+        position.putStringArrayList("visibleReports", new ArrayList<>(visibleReports()));
+        position.putString("anchor", getItem(index).lead.id);
+        position.putInt("index", index);
+        position.putInt("offset", layout.getDecoratedTop(top) - layout.getPaddingTop());
+        state.putBundle("feedPosition", position);
     }
 
     @NonNull
@@ -157,6 +209,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
             int index = getBindingAdapterPosition();
             if (index != RecyclerView.NO_POSITION) showTime(getItem(index).lead);
         };
+        private final ImageButton browser;
         private final ImageButton bookmark;
         private final TextView more;
 
@@ -169,6 +222,7 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
             title = itemView.findViewById(R.id.article_title);
             metadata = itemView.findViewById(R.id.article_metadata);
             more = itemView.findViewById(R.id.more_reports);
+            browser = itemView.findViewById(R.id.browser_button);
             bookmark = itemView.findViewById(R.id.bookmark_button);
         }
 
@@ -249,7 +303,13 @@ public class ArticleAdapter extends ListAdapter<Group, ArticleAdapter.ArticleVie
                     itemView.getContext().getString(article.bookmarked ? R.string.remove_bookmark : R.string.add_bookmark),
                     article.source, article.headline()));
             bookmark.setOnClickListener(view -> listener.onToggleBookmark(article));
-            itemView.setOnClickListener(view -> listener.onOpen(article));
+            browser.setColorFilter(accent);
+            String description = itemView.getContext().getString(R.string.open_external,
+                    article.source, article.headline());
+            browser.setContentDescription(description);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(browser, description);
+            browser.setOnClickListener(view -> listener.onOpen(article, true));
+            itemView.setOnClickListener(view -> listener.onOpen(article, false));
         }
     }
 }

@@ -3,9 +3,6 @@ package com.mckinneyjaiden.bengalsseahawksapp;
 import com.mckinneyjaiden.bengalsseahawksapp.updates.UpdateDialog;
 import com.mckinneyjaiden.bengalsseahawksapp.updates.UpdateWorker;
 
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
-import android.net.Uri;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
@@ -41,6 +38,7 @@ import com.mckinneyjaiden.bengalsseahawksapp.alerts.NewsAlerts;
 import com.mckinneyjaiden.bengalsseahawksapp.model.ArticleLinks;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.ArticleAdapter;
+import com.mckinneyjaiden.bengalsseahawksapp.ui.ArticleReader;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.NewsViewModel;
 import com.mckinneyjaiden.bengalsseahawksapp.ui.SourceControls;
 
@@ -67,15 +65,16 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         refreshButton = findViewById(R.id.refresh_button);
 
         findViewById(R.id.appearance_button).setOnClickListener(v -> showAppearance());
-        adapter = new ArticleAdapter(this);
         RecyclerView articleList = findViewById(R.id.article_list);
+        adapter = new ArticleAdapter(this, articleList, savedInstanceState);
         articleList.setAdapter(adapter);
         com.mckinneyjaiden.bengalsseahawksapp.ui.PullRefreshLayout pull = findViewById(R.id.pull_refresh);
         pull.setRefreshAction(viewModel::refresh);
 
         MaterialButtonToggleGroup filters = findViewById(R.id.team_filters);
-        if (savedInstanceState == null &&
-                Team.SEAHAWKS.name().equals(getIntent().getStringExtra(NewsAlerts.EXTRA_TEAM))) {
+        if (savedInstanceState != null && savedInstanceState.containsKey("activeFeed")) {
+            viewModel.selectFilter(NewsViewModel.Filter.valueOf(savedInstanceState.getString("activeFeed")));
+        } else if (Team.SEAHAWKS.name().equals(getIntent().getStringExtra(NewsAlerts.EXTRA_TEAM))) {
             viewModel.selectFilter(NewsViewModel.Filter.SEAHAWKS);
         }
         findViewById(R.id.alerts).setOnClickListener(v -> {
@@ -102,6 +101,7 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
             } else {
                 filter = NewsViewModel.Filter.BENGALS;
             }
+            if (filter != viewModel.getFilter().getValue()) adapter.clearPosition();
             viewModel.selectFilter(filter);
         });
         refreshButton.setOnClickListener(view -> viewModel.refresh());
@@ -128,17 +128,10 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
     }
 
     @Override
-    public void onOpen(ArticleEntity article) {
-        Uri uri = Uri.parse(article.url);
-        if (!ArticleLinks.isWebUrl(article.url)) {
-            showMessage(getString(R.string.invalid_article_link));
-            return;
-        }
-        try {
-            startActivity(new Intent(Intent.ACTION_VIEW, uri));
-        } catch (ActivityNotFoundException exception) {
-            showMessage(getString(R.string.invalid_article_link));
-        }
+    public void onOpen(ArticleEntity article, boolean external) {
+        ArticleLinks.Result result = ArticleReader.open(this, article.url, external);
+        if (result == ArticleLinks.Result.INVALID) showMessage(getString(R.string.invalid_article_link));
+        if (result == ArticleLinks.Result.UNAVAILABLE) showMessage(getString(R.string.browser_unavailable));
     }
 
     @Override
@@ -157,6 +150,8 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
 
     @Override
     protected void onSaveInstanceState(@androidx.annotation.NonNull Bundle outState) {
+        outState.putString("activeFeed", viewModel.getFilter().getValue().name());
+        adapter.savePosition(outState);
         sourceControls.saveState(outState);
         super.onSaveInstanceState(outState);
     }
