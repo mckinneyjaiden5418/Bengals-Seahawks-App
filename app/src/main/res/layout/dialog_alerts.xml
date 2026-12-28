@@ -18,32 +18,15 @@
             android:layout_width="match_parent"
             android:layout_height="48dp"
             android:entries="@array/intervals" />
-        <CheckBox
-            android:id="@+id/notify_bengals"
+        <LinearLayout
+            android:id="@+id/team_options"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/bengals" />
-        <CheckBox
-            android:id="@+id/notify_seahawks"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/seahawks" />
+            android:orientation="vertical" />
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/alerts_help" />
-        <CheckBox
-            android:id="@+id/breaking_only"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:minHeight="48dp"
-            android:text="@string/breaking_only" />
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/breaking_help" />
         <CheckBox
             android:id="@+id/push_enabled"
             android:layout_width="match_parent"

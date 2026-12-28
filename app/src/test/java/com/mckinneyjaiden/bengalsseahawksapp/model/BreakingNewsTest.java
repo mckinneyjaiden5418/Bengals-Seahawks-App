@@ -148,10 +148,13 @@ public class BreakingNewsTest {
                 Collections.singleton("espn.com")).isEmpty());
         List<ArticleEntity> allowed = AlertPolicy.select(input, Team.BENGALS, 1, NOW, true,
                 Collections.singleton("nfl.com"));
-        AlertPolicy.Batches all = new AlertPolicy.Batches(allowed, false);
+        java.util.Map<String, Object> prefs = new java.util.HashMap<>();
+        prefs.put("BENGALS", 1L);
+        AlertPolicy.Batches all = new AlertPolicy.Batches(allowed, TeamAlerts.read(prefs, Team.BENGALS));
         assertEquals(Collections.singletonList(deal), all.breaking);
         assertEquals(Collections.singletonList(routine), all.routine);
-        AlertPolicy.Batches only = new AlertPolicy.Batches(allowed, true);
+        prefs.put("only_breaking", true);
+        AlertPolicy.Batches only = new AlertPolicy.Batches(allowed, TeamAlerts.read(prefs, Team.BENGALS));
         assertEquals(all.breaking, only.breaking);
         assertTrue(only.routine.isEmpty());
     }

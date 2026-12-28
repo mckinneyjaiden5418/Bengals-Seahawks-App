@@ -145,24 +145,46 @@ A new report can upgrade a routine alert once within the 12-hour history.
 An edit to an already cached article alone does not trigger an alert.
 No server change or additional service is needed for v1.10.
 
-Eligible breaking stories get a separate notification in the team's existing
-Android channel. Under Alerts, check **Breaking news only** to mute routine
-digests. With the box checked, **Test** previews a breaking notification.
-The same team choices, publisher filters, permission and polling interval apply.
+## Background refresh and alerts (v1.11)
 
-## Background refresh and alerts
+Open **Alerts** on either team tab. Under **Check both feeds** pick a shared
+15, 30 or 60 minute interval. Choose **Off**, **Routine and breaking**, or
+**Breaking only** separately for each team. Tap **Apply** to save. On a new
+install everything starts off. Set both teams to Off with an interval for silent
+refresh. Setting the interval to Off pauses both teams and Firebase checks.
 
-Tap **Alerts** on either team tab. Choose 15, 30 or 60 minutes, check the teams
-that may notify you and tap **Apply**. Off is the initial setting. Leave both
-teams unchecked for silent refresh. **Test** sends a sample notification for the
-current tab without saving your edits. Android may ask for notification permission.
-A denial leaves the feed usable. Check notification permissions and each team's
-channel in Android settings if notifications are blocked.
+Upgrading from v1.10 keeps enabled teams, original activation times, trusted
+sources, interval and Firebase choice. The old breaking-only switch applies to
+each enabled team until you customize it. Existing disabled teams stay off.
+
+For each enabled team, expand **Categories and quiet hours**.
+
+- All ten breaking categories start selected. Uncheck a category to silence it
+  completely. Its articles and badges remain visible in the feed.
+- Quiet hours start disabled. The suggested window is 10 PM to 7 AM. Choose
+  different start and end times. The start minute is quiet and the end minute
+  is active again. The phone uses its current local time when processing the
+  check, including across midnight and changes of time zone.
+- Muted stories stay in the feed. There is no catch-up digest. Matching reports
+  use the same 12-hour suppression history, including across restarts. A later
+  confirmed report can still upgrade a routine story once.
+- **Allow selected breaking alerts during quiet hours** starts off. It only
+  bypasses that team's in-app quiet window. Android notification permissions,
+  channel settings and Do Not Disturb always apply. The settings cover both
+  scheduled and Firebase-triggered checks. No Raspberry Pi update is needed.
+
+**Test** sends an immediate sample for the current tab without saving edits.
+It bypasses in-app filters and quiet hours to test the Android channel. In
+Breaking only mode it previews a breaking alert. Android may ask for permission.
+A denial leaves the feed usable. Check the team's channel in Android settings
+if notifications are blocked.
 
 WorkManager checks both feeds when connected. Timing is approximate and can be
 delayed by battery restrictions. A background check loads RSS only. Opening a
 team still updates its photos. New stories are grouped by team and respect the
-current trusted publishers. Tap a notice to open that team's feed.
+current trusted publishers. Tap a single-story notification to open the exact
+link using Android's web handler. A digest, test alert, invalid link or missing
+browser opens the corresponding team feed instead.
 
 Only stories first inserted by background refresh qualify. Stories already
 loaded in the foreground, undated items, items published before enabling the

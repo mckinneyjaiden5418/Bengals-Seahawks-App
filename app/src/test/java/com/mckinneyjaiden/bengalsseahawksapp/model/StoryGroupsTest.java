@@ -64,7 +64,8 @@ public class StoryGroupsTest {
     }
 
     private AlertPolicy.Batches filter(StoryHistory history, ArticleEntity... rows) {
-        AlertPolicy.Batches batches = new AlertPolicy.Batches(Arrays.asList(rows), false);
+        AlertPolicy.Batches batches = new AlertPolicy.Batches(Arrays.asList(rows),
+                TeamAlerts.read(Collections.singletonMap("BENGALS", 1L), Team.BENGALS));
         history.filter(batches);
         return batches;
     }

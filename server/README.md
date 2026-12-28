@@ -34,9 +34,8 @@ new link counts. Without `--send` the service never contacts Firebase and uses
    with the phone authorized over USB. Use one local debug key across updates.
    Changing from CI signing may require an uninstall, which clears local data.
 4. On either tab open **Alerts**, choose an interval (keep 15 minutes as a
-   fallback), select teams and enable **Use Firebase for earlier checks**.
-   Tap **Apply** and grant notifications. For initial testing leave **Breaking
-   news only** off. The **Test** button checks local notifications only.
+   fallback), choose **Routine and breaking** for the teams to test and enable **Use Firebase for earlier checks**.
+   Tap **Apply** and grant notifications. The **Test** button checks local notifications only.
 5. If the push option is missing, check the client filename and rebuild.
    With alerts disabled the device ignores messages, even during unsubscribe.
 

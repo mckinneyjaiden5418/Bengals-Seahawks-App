@@ -33,7 +33,7 @@
         <item>Every 30 minutes</item>
         <item>Every hour</item>
     </string-array>
-    <string name="alerts_help">Choose which teams can notify you. Alerts follow your source filters. Android may delay checks to save battery.</string>
+    <string name="alerts_help">Alerts follow your trusted sources. Quiet hours follow your phone’s local time. Muted stories stay in the feed without a catch-up alert.</string>
     <string name="test_alert">Test</string>
     <string name="test_title">%1$s · Test alert</string>
     <string name="test_text">Notifications are working. Tap to open the team feed.</string>
@@ -44,8 +44,31 @@
     <string name="digest_title">%1$s · %2$d new stories</string>
     <string name="breaking_badge">BREAKING NEWS</string>
     <string name="breaking_title">Breaking · %1$s</string>
-    <string name="breaking_only">Breaking news only</string>
-    <string name="breaking_help">Only alert for headlines reporting roster moves, draft picks, retirements, season-ending injuries, coaching changes or lasting starting quarterback changes.</string>
+    <string-array name="team_modes">
+        <item>Off</item>
+        <item>Routine and breaking</item>
+        <item>Breaking only</item>
+    </string-array>
+    <string name="team_alerts">%1$s alerts</string>
+    <string name="show_options">Categories and quiet hours ▾</string>
+    <string name="hide_options">Hide options ▴</string>
+    <string name="quiet_hours">Quiet hours</string>
+    <string name="quiet_from">From %1$s</string>
+    <string name="quiet_until">Until %1$s</string>
+    <string name="quiet_invalid">Choose different start and end times.</string>
+    <string name="quiet_override">Allow selected breaking alerts during quiet hours</string>
+    <string name="categories">Breaking alerts</string>
+    <string name="category_help">Unchecked categories stay silent, even in routine alerts. Android notification settings and Do Not Disturb still apply.</string>
+    <string name="alert_trade">Trades</string>
+    <string name="alert_signing">Signings</string>
+    <string name="alert_extension">Contract extensions</string>
+    <string name="alert_release">Releases and waivers</string>
+    <string name="alert_retirement">Retirements</string>
+    <string name="alert_injury">Season-ending injuries</string>
+    <string name="alert_hire">Coaching hires</string>
+    <string name="alert_firing">Coaching firings</string>
+    <string name="alert_qb">Starting quarterback changes</string>
+    <string name="alert_draft">Draft picks</string>
     <string name="push_enabled">Use Firebase for earlier checks between scheduled updates</string>
     <string name="push_failed">Push setup failed. Scheduled refresh is still available.</string>
     <string name="check_updates">Check for updates</string>

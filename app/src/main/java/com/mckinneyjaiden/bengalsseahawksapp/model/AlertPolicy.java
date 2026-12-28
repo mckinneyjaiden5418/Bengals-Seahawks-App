@@ -32,10 +32,15 @@ public final class AlertPolicy {
         public final List<ArticleEntity> breaking = new ArrayList<>();
         public final List<ArticleEntity> routine = new ArrayList<>();
 
-        public Batches(List<ArticleEntity> eligible, boolean breakingOnly) {
+        public Batches(List<ArticleEntity> eligible, TeamAlerts preferences) {
+            if (preferences.mode == TeamAlerts.Mode.OFF) return;
             for (ArticleEntity row : eligible) {
-                if (BreakingNews.classify(row) != BreakingNews.Category.NONE) breaking.add(row);
-                else if (!breakingOnly) routine.add(row);
+                BreakingNews.Category category = BreakingNews.classify(row);
+                if (category == BreakingNews.Category.NONE) {
+                    if (preferences.mode == TeamAlerts.Mode.ALL) routine.add(row);
+                } else if (!preferences.excluded.contains(category.name())) {
+                    breaking.add(row);
+                }
             }
         }
     }
