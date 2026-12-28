@@ -59,6 +59,7 @@ public final class SourceControls {
         boolean saved = selected == NewsViewModel.Filter.SAVED;
         search.selectTab(saved);
         sources.setVisibility(saved ? View.GONE : View.VISIBLE);
+        activity.findViewById(R.id.game_day).setVisibility(saved ? View.GONE : View.VISIBLE);
         activity.findViewById(R.id.alerts).setVisibility(saved ? View.GONE : View.VISIBLE);
     }
 

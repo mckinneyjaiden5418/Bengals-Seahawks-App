@@ -22,3 +22,7 @@ __pycache__/
 *firebase-adminsdk*.json
 service-account*.json
 /server/*.json
+
+.wrangler/
+/gameday/.dev.vars*
+/gameday/node_modules/
