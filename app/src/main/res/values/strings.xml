@@ -123,4 +123,6 @@
     <string name="transactions">Transactions</string>
     <string name="game_coverage">Game coverage</string>
     <string name="draft_news">Draft news</string>
+    <string name="game_day">Game day</string>
+    <item name="game_scroll" type="id" />
 </resources>

@@ -14,6 +14,17 @@ keeps previously loaded articles available when the device is offline.
 - Browser-backed article reading with an external browser option
 - Manual refresh with clear loading and error feedback
 
+## Game day (v1.14, build 17)
+
+Open the calendar on a team tab for recent and upcoming games, local kickoffs,
+scores, division records and dated injury designations. Each section shows
+its last successful check or an unavailable state. The board caches results
+offline separately from articles. Scores are snapshots and can lag.
+
+[Connect the free Statpad and Cloudflare Worker accounts](gameday/README.md)
+once from Setup. Game day needs that connection for its first load. It adds
+no Pi tasks and does not change alerts, filters, Saved or the updater.
+
 ## Search and topics (v1.13, build 16)
 
 Tap the magnifying glass in a team feed or **Search Saved**. Enter a name,

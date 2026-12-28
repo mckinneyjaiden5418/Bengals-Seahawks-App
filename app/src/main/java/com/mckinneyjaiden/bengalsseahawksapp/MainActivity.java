@@ -77,6 +77,13 @@ public class MainActivity extends AppCompatActivity implements ArticleAdapter.Li
         } else if (Team.SEAHAWKS.name().equals(getIntent().getStringExtra(NewsAlerts.EXTRA_TEAM))) {
             viewModel.selectFilter(NewsViewModel.Filter.SEAHAWKS);
         }
+        findViewById(R.id.game_day).setOnClickListener(v -> {
+            Team team = viewModel.getFilter().getValue() == NewsViewModel.Filter.SEAHAWKS
+                    ? Team.SEAHAWKS : Team.BENGALS;
+            startActivity(new android.content.Intent(this,
+                    com.mckinneyjaiden.bengalsseahawksapp.ui.GameDayActivity.class)
+                    .putExtra("team", team.name()));
+        });
         findViewById(R.id.alerts).setOnClickListener(v -> {
             Team team = viewModel.getFilter().getValue() == NewsViewModel.Filter.SEAHAWKS
                     ? Team.SEAHAWKS : Team.BENGALS;

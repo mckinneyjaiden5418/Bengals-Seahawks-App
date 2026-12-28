@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - run: python3 -m pip install -r server/requirements.txt
       - run: python3 -m unittest discover -s server -v
+      - run: node --test gameday/test.mjs
 
   verify:
     strategy:

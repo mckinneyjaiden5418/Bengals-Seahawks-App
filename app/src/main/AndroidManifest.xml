@@ -36,6 +36,7 @@
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/update_paths" />
         </provider>
+        <activity android:name=".ui.GameDayActivity" android:exported="false" />
         <activity
             android:name=".alerts.ArticleNotificationActivity"
             android:exported="false"

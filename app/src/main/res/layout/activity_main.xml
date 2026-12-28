@@ -144,6 +144,14 @@
             android:text="@string/all_sources"
             android:textColor="@color/ink" />
 
+        <ImageButton
+            android:id="@+id/game_day"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/game_day"
+            android:src="@drawable/ic_calendar" />
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/search"
             style="@style/Widget.Material3.Button.TextButton"
