@@ -82,7 +82,7 @@ public class NewsViewModel extends AndroidViewModel {
     public void refreshOnce() {
         if (!initialRefreshStarted) {
             initialRefreshStarted = true;
-            refresh();
+            if (filter.getValue() != Filter.SAVED) refresh();
         }
     }
 

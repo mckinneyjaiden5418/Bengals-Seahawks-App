@@ -59,6 +59,7 @@ public final class SourceControls {
     }
 
     private void changeSources() {
+        adapter.clearPosition();
         adapter.showGroups(Collections.emptyList());
         render();
     }

@@ -23,8 +23,8 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 14
-        versionName = "1.11"
+        versionCode = 15
+        versionName = "1.12"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -61,6 +61,7 @@ dependencies {
     }
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
+    implementation(libs.browser)
     implementation(libs.constraintlayout)
     implementation(libs.recyclerview)
     implementation(libs.lifecycle.livedata)

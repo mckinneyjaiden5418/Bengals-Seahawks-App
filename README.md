@@ -11,8 +11,32 @@ keeps previously loaded articles available when the device is offline.
 - Local article cache powered by Room
 - Saved articles that persist across app launches
 - Offline access to previously downloaded headlines
-- Links open in the device's default browser
+- Browser-backed article reading with an external browser option
 - Manual refresh with clear loading and error feedback
+
+## Reading articles (v1.12, build 15)
+
+Tap a card in either team feed, an expanded group or Saved to open the original
+link in an Android Custom Tab. Single-story notifications use the same reader.
+The arrow beside the bookmark opens the full browser directly. The tab also
+requests an Open in browser button where supported. Long-press the card for
+the exact timestamp as before.
+
+Custom Tabs use the default browser's session. The publisher and browser handle
+sign-in, consent, subscriptions, Google News redirects, network errors and retry.
+The app does not download article bodies, bypass access controls or record reads.
+Only cached headlines and previously loaded previews are available offline in the
+app. If a page fails to load, retry in the browser or press Back to return.
+
+If the default browser cannot provide a Custom Tab, the app tries the full
+browser. Invalid links and unavailable browsers show a message on the feed.
+Notification failures fall back to the team tab. Digests still open the team.
+
+On the A35, try a direct article and a Google redirect from a filtered list.
+Expand a group, open a secondary report, rotate, press Back and check the same
+report and scroll position. Try the external arrow, a subscription page, an
+offline link, Saved and a single-story notification with the app open and closed.
+Check that bookmarks and publisher selections remain unchanged.
 
 ## Direct feeds (v1.9, build 12)
 
@@ -123,7 +147,7 @@ The local APK is in `app/build/outputs/apk/debug/app-debug.apk`.
    uninstalling first, which deletes local bookmarks. These are test builds.
 3. Switch from Bengals to Seahawks during loading, rotate, then check the selected
    team and headlines. Save a story, refresh, reopen offline and check Saved.
-   Reconnect and open the link in your browser.
+   Reconnect and open the article, then try the external browser button.
 
 ## Breaking news
 
@@ -183,7 +207,7 @@ WorkManager checks both feeds when connected. Timing is approximate and can be
 delayed by battery restrictions. A background check loads RSS only. Opening a
 team still updates its photos. New stories are grouped by team and respect the
 current trusted publishers. Tap a single-story notification to open the exact
-link using Android's web handler. A digest, test alert, invalid link or missing
+link in the article reader. A digest, test alert, invalid link or missing
 browser opens the corresponding team feed instead.
 
 Only stories first inserted by background refresh qualify. Stories already

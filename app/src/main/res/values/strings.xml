@@ -8,6 +8,8 @@
     <string name="remove_bookmark">Remove saved article</string>
     <string name="empty_feed">No stories yet. Tap refresh to try again.</string>
     <string name="empty_saved">No saved stories yet. Tap a bookmark to save an article.</string>
+    <string name="open_external">Open in browser · %1$s · %2$s</string>
+    <string name="browser_unavailable">No browser available. Install or enable a browser to open articles.</string>
     <string name="invalid_article_link">This article link cannot be opened.</string>
     <string name="appearance">Appearance &amp; updates</string>
     <string name="team_colors">Use team colors</string>
