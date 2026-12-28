@@ -109,4 +109,18 @@
     <string name="check_counts">%1$d new articles · %2$d notifications posted</string>
     <string name="post_failed">An eligible notification could not be posted.</string>
     <string name="check_failed">Feed check failed · %1$s</string>
+    <string name="search">Search</string>
+    <string name="search_saved">Search Saved</string>
+    <string name="search_scope">Search cached headlines and publishers in this team feed. Your source settings still apply.</string>
+    <string name="search_saved_scope">Search saved headlines and publishers from both teams, regardless of source settings.</string>
+    <string name="search_hint">Headline or publisher</string>
+    <string name="search_empty">No matches in this feed. Try another topic or reset your search.</string>
+    <string name="search_saved_empty">No matching saved stories. Try another topic or reset your search.</string>
+    <string name="search_summary">%1$s · %2$s</string>
+    <string name="reset_search">Reset</string>
+    <string name="all_topics">All</string>
+    <string name="injuries">Injuries</string>
+    <string name="transactions">Transactions</string>
+    <string name="game_coverage">Game coverage</string>
+    <string name="draft_news">Draft news</string>
 </resources>

@@ -14,6 +14,27 @@ keeps previously loaded articles available when the device is offline.
 - Browser-backed article reading with an external browser option
 - Manual refresh with clear loading and error feedback
 
+## Search and topics (v1.13, build 16)
+
+Tap the magnifying glass in a team feed or **Search Saved**. Enter a name,
+headline or publisher, choose a topic, or combine both. Tap **Apply** or the
+keyboard search key. Every search term must occur in the cached headline,
+publisher name or domain. Case and extra spaces are ignored. Search works
+offline and does not download or search full article text.
+
+Team searches respect trusted publishers. Matching reports are grouped after
+filtering so a secondary report can surface on its own. Saved searches include
+bookmarks from both teams regardless of trust settings. Topic hints can overlap
+and may miss stories. **All** includes unclassified headlines. Search never
+changes breaking alerts, saves a history or marks stories as read.
+
+Clear the text field to keep just the topic. **Reset** clears both filters and
+keeps publisher preferences. Rotation preserves the search and an open draft.
+Changing tabs starts a fresh search.
+
+On the A35, try airplane mode, large fonts, a secondary publisher, bookmarking
+from results, switching tabs, rotating with an open search and clearing a miss.
+
 ## Reading articles (v1.12, build 15)
 
 Tap a card in either team feed, an expanded group or Saved to open the original

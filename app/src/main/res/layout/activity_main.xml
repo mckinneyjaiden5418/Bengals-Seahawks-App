@@ -145,6 +145,22 @@
             android:textColor="@color/ink" />
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/search"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minWidth="48dp"
+            android:minHeight="48dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:contentDescription="@string/search"
+            android:textColor="@color/ink"
+            app:icon="@drawable/ic_search"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconTint="@color/ink" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/alerts"
             style="@style/Widget.Material3.Button.TextButton"
             android:layout_width="wrap_content"
@@ -156,6 +172,37 @@
             app:iconTint="@color/ink" />
     </LinearLayout>
 
+    <LinearLayout
+        android:id="@+id/search_bar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="8dp"
+        android:visibility="gone"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/source_bar">
+
+        <TextView
+            android:id="@+id/search_summary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/ink" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reset_search"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:text="@string/reset_search"
+            android:textColor="@color/ink" />
+    </LinearLayout>
+
     <ProgressBar
         android:id="@+id/loading"
         style="?android:attr/progressBarStyleHorizontal"
@@ -165,7 +212,7 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/source_bar"
+        app:layout_constraintTop_toBottomOf="@id/search_bar"
         tools:visibility="visible" />
 
     <com.mckinneyjaiden.bengalsseahawksapp.ui.PullRefreshLayout
