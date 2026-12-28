@@ -7,8 +7,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TimeZone;
 
-/** One entry per delivered story. A confirmed breaking report may upgrade a routine alert. */
+/** One entry per delivered or intentionally muted story. A confirmed breaking report may upgrade a routine alert. */
 public final class StoryHistory {
     private final Map<String, Long> sent = new HashMap<>();
     private final long now;
@@ -34,6 +35,18 @@ public final class StoryHistory {
         Set<String> selected = new HashSet<>();
         batches.breaking.removeIf(row -> duplicate(row, true, selected));
         batches.routine.removeIf(row -> duplicate(row, false, selected));
+    }
+
+    /** Muted stories follow the same expiry and routine-to-breaking upgrade rules.
+     * A duplicate from another publisher must not wake up after quiet hours. */
+    public void applyQuietHours(AlertPolicy.Batches batches, TeamAlerts prefs, TimeZone zone) {
+        if (!prefs.quietAt(now, zone)) return;
+        delivered(batches.routine, false);
+        batches.routine.clear();
+        if (!prefs.allowBreaking) {
+            delivered(batches.breaking, true);
+            batches.breaking.clear();
+        }
     }
 
     private boolean duplicate(ArticleEntity row, boolean breaking, Set<String> selected) {

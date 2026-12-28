@@ -19,18 +19,18 @@ import com.mckinneyjaiden.bengalsseahawksapp.data.repository.NewsRepository;
 import com.mckinneyjaiden.bengalsseahawksapp.model.AlertPolicy;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Sources;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
-
 import com.mckinneyjaiden.bengalsseahawksapp.model.StoryHistory;
+import com.mckinneyjaiden.bengalsseahawksapp.model.TeamAlerts;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.TimeZone;
 import java.util.concurrent.TimeUnit;
 
 public final class NewsWorker extends Worker {
     private static final String WORK = "team-news";
     static final String PUSH = "push";
     static final String TARGET = "refresh_team";
-    static final String ONLY_BREAKING = "only_breaking";
     static final String MINUTES = "interval";
 
     public NewsWorker(@NonNull Context context, @NonNull WorkerParameters params) {
@@ -41,22 +41,19 @@ public final class NewsWorker extends Worker {
         return context.getSharedPreferences("alerts", Context.MODE_PRIVATE);
     }
 
-    static synchronized void configure(Context context, int minutes, boolean bengals, boolean seahawks,
-                                       boolean breakingOnly, boolean push) {
+    static synchronized void configure(Context context, int minutes, TeamAlerts bengals,
+                                       TeamAlerts seahawks, boolean push) {
         SharedPreferences settings = prefs(context);
         boolean wasPush = settings.getBoolean(PUSH, false);
-        boolean usePush = push && minutes > 0 && (bengals || seahawks);
-        SharedPreferences.Editor edit = settings.edit().putInt(MINUTES, minutes)
-                .putBoolean(ONLY_BREAKING, breakingOnly).putBoolean(PUSH, usePush);
+        boolean usePush = push && minutes > 0 && (bengals.mode != TeamAlerts.Mode.OFF
+                || seahawks.mode != TeamAlerts.Mode.OFF);
+        SharedPreferences.Editor edit = settings.edit().putInt(MINUTES, minutes).putBoolean(PUSH, usePush);
         for (Team team : Team.values()) {
-            boolean enabled = minutes > 0 && (team == Team.BENGALS ? bengals : seahawks);
-            if (enabled && breakingOnly) NewsAlerts.cancelRoutine(context, team);
-            if (enabled && !settings.contains(team.name())) {
-                edit.putLong(team.name(), System.currentTimeMillis());
-            } else if (!enabled) {
-                edit.remove(team.name());
-                NewsAlerts.cancel(context, team);
-            }
+            TeamAlerts options = team == Team.BENGALS ? bengals : seahawks;
+            boolean enabled = minutes > 0 && options.mode != TeamAlerts.Mode.OFF;
+            saveTeam(settings, edit, team, options, enabled, System.currentTimeMillis());
+            if (!enabled) NewsAlerts.cancel(context, team);
+            else if (options.mode == TeamAlerts.Mode.BREAKING) NewsAlerts.cancelRoutine(context, team);
         }
         edit.apply();
         if (wasPush || usePush) PushRegistration.sync(context.getApplicationContext());
@@ -69,6 +66,18 @@ public final class NewsWorker extends Worker {
                 .setConstraints(new Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build();
         manager.enqueueUniquePeriodicWork(WORK, ExistingPeriodicWorkPolicy.UPDATE, request);
+    }
+
+    static void saveTeam(SharedPreferences settings, SharedPreferences.Editor edit, Team team,
+                         TeamAlerts options, boolean enabled, long now) {
+        String prefix = team.name() + ".";
+        edit.putString(prefix + "mode", options.mode.name())
+                .putStringSet(prefix + "excluded", options.excluded)
+                .putBoolean(prefix + "quiet", options.quiet)
+                .putInt(prefix + "start", options.start).putInt(prefix + "end", options.end)
+                .putBoolean(prefix + "allowBreaking", options.allowBreaking);
+        if (!enabled) edit.remove(team.name());
+        else if (!settings.contains(team.name())) edit.putLong(team.name(), now);
     }
 
     static boolean pushEnabled(SharedPreferences settings, Team team) {
@@ -104,11 +113,12 @@ public final class NewsWorker extends Worker {
                         settings.getLong(team.name(), 0), now,
                         sources.getBoolean("only_" + team, false),
                         sources.getStringSet("domains_" + team, Sources.defaults(team)));
-                AlertPolicy.Batches batches = new AlertPolicy.Batches(eligible,
-                        settings.getBoolean(ONLY_BREAKING, false));
+                TeamAlerts options = TeamAlerts.read(settings.getAll(), team);
+                AlertPolicy.Batches batches = new AlertPolicy.Batches(eligible, options);
                 String key = "story_history_" + team.name();
                 StoryHistory history = new StoryHistory(settings.getStringSet(key, Collections.emptySet()), now);
                 history.filter(batches);
+                history.applyQuietHours(batches, options, TimeZone.getDefault());
                 int posted = 0;
                 if (!batches.breaking.isEmpty() && NewsAlerts.post(context, team, batches.breaking, true)) {
                     posted++;

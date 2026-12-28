@@ -14,12 +14,28 @@ import androidx.core.app.NotificationCompat;
 import com.mckinneyjaiden.bengalsseahawksapp.MainActivity;
 import com.mckinneyjaiden.bengalsseahawksapp.R;
 import com.mckinneyjaiden.bengalsseahawksapp.data.local.ArticleEntity;
+import com.mckinneyjaiden.bengalsseahawksapp.model.ArticleLinks;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
 
 import java.util.List;
 
 public final class NewsAlerts {
     public static final String EXTRA_TEAM = "news.team";
+
+    static final String EXTRA_ARTICLE = "news.article";
+
+    static Intent teamIntent(Context context, Team team) {
+        return new Intent(context, MainActivity.class).putExtra(EXTRA_TEAM, team.name())
+                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+    }
+
+    static Intent destination(Context context, Team team, List<ArticleEntity> rows) {
+        if (rows.size() != 1 || !ArticleLinks.safeDestination(rows.get(0).url)) {
+            return teamIntent(context, team);
+        }
+        return new Intent(context, ArticleNotificationActivity.class)
+                .putExtra(EXTRA_TEAM, team.name()).putExtra(EXTRA_ARTICLE, rows.get(0).url);
+    }
 
     private NewsAlerts() {}
 
@@ -57,8 +73,7 @@ public final class NewsAlerts {
         String name = team.getDisplayName();
         boolean test = rows.isEmpty();
         int id = team.ordinal() + (test ? 101 : breaking ? 11 : 1);
-        Intent target = new Intent(context, MainActivity.class).putExtra(EXTRA_TEAM, team.name())
-                .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        Intent target = destination(context, team, rows);
         PendingIntent tap = PendingIntent.getActivity(context, id, target,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         String title = test ? context.getString(R.string.test_title, name)

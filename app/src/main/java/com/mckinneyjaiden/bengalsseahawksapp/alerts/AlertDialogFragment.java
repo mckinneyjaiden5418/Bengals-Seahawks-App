@@ -11,6 +11,7 @@ import android.provider.Settings;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.Toast;
 import android.widget.TextView;
@@ -23,11 +24,14 @@ import androidx.fragment.app.DialogFragment;
 
 import com.mckinneyjaiden.bengalsseahawksapp.R;
 import com.mckinneyjaiden.bengalsseahawksapp.model.Team;
+import com.mckinneyjaiden.bengalsseahawksapp.model.TeamAlerts;
 
 import java.util.Collections;
 
 public class AlertDialogFragment extends DialogFragment {
     private static final int[] MINUTES = {0, 15, 30, 60};
+    private TeamAlertPanel cin;
+    private TeamAlertPanel sea;
     private boolean testing;
     private String blocked;
     private final ActivityResultLauncher<String> permission = registerForActivityResult(
@@ -45,6 +49,10 @@ public class AlertDialogFragment extends DialogFragment {
         super.onSaveInstanceState(out);
         out.putBoolean("testing", testing);
         out.putString("blocked", blocked);
+        if (cin != null && sea != null) {
+            out.putBundle("cin", cin.save());
+            out.putBundle("sea", sea.save());
+        }
     }
 
     @NonNull @Override public Dialog onCreateDialog(Bundle saved) {
@@ -59,25 +67,23 @@ public class AlertDialogFragment extends DialogFragment {
         });
         showBlocked(view);
         Spinner interval = view.findViewById(R.id.interval);
-        CheckBox cin = view.findViewById(R.id.notify_bengals);
-        CheckBox only = view.findViewById(R.id.breaking_only);
-        only.setChecked(prefs.getBoolean(NewsWorker.ONLY_BREAKING, false));
+        LinearLayout panels = view.findViewById(R.id.team_options);
+        cin = new TeamAlertPanel(panels, Team.BENGALS, TeamAlerts.read(prefs.getAll(), Team.BENGALS),
+                saved == null ? null : saved.getBundle("cin"));
+        sea = new TeamAlertPanel(panels, Team.SEAHAWKS, TeamAlerts.read(prefs.getAll(), Team.SEAHAWKS),
+                saved == null ? null : saved.getBundle("sea"));
         CheckBox push = view.findViewById(R.id.push_enabled);
         push.setVisibility(PushRegistration.AVAILABLE ? View.VISIBLE : View.GONE);
         push.setChecked(prefs.getBoolean(NewsWorker.PUSH, false));
-        CheckBox sea = view.findViewById(R.id.notify_seahawks);
         int minutes = prefs.getInt(NewsWorker.MINUTES, 0);
         for (int i = 0; i < MINUTES.length; i++) {
             if (minutes == MINUTES[i]) interval.setSelection(i);
         }
-        cin.setChecked(prefs.contains(Team.BENGALS.name()));
-        sea.setChecked(prefs.contains(Team.SEAHAWKS.name()));
         interval.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onNothingSelected(AdapterView<?> parent) {}
             @Override public void onItemSelected(AdapterView<?> parent, View v, int index, long id) {
-                cin.setEnabled(index != 0);
-                sea.setEnabled(index != 0);
-                only.setEnabled(index != 0);
+                cin.setActive(index != 0);
+                sea.setActive(index != 0);
                 push.setEnabled(index != 0);
             }
         });
@@ -90,9 +96,13 @@ public class AlertDialogFragment extends DialogFragment {
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(v -> request(true));
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
                 int selected = MINUTES[interval.getSelectedItemPosition()];
-                NewsWorker.configure(requireContext(), selected, cin.isChecked(), sea.isChecked(), only.isChecked(),
+                if (selected != 0 && (!cin.valid() || !sea.valid())) return;
+                TeamAlerts bengals = cin.value();
+                TeamAlerts seahawks = sea.value();
+                NewsWorker.configure(requireContext(), selected, bengals, seahawks,
                         PushRegistration.AVAILABLE && push.isChecked());
-                if (selected != 0 && (cin.isChecked() || sea.isChecked())) request(false);
+                if (selected != 0 && (bengals.mode != TeamAlerts.Mode.OFF
+                        || seahawks.mode != TeamAlerts.Mode.OFF)) request(false);
                 else {
                     testing = false;
                     finishAction(true);
@@ -100,6 +110,12 @@ public class AlertDialogFragment extends DialogFragment {
             });
         });
         return dialog;
+    }
+
+    @Override public void onDestroyView() {
+        if (cin != null) cin.close();
+        if (sea != null) sea.close();
+        super.onDestroyView();
     }
 
     private void request(boolean test) {
@@ -122,6 +138,8 @@ public class AlertDialogFragment extends DialogFragment {
     @Override public void onResume() {
         super.onResume();
         if (getDialog() == null) return;
+        cin.restorePicker();
+        sea.restorePicker();
         TextView status = requireDialog().findViewById(R.id.alert_status);
         status.setText(AlertStatus.summary(requireContext()));
         if (blocked != null) checkChannels();
@@ -149,9 +167,9 @@ public class AlertDialogFragment extends DialogFragment {
         if (!isAdded() || getDialog() == null) return;
         if (testing) {
             Team team = Team.valueOf(requireArguments().getString("team"));
-            CheckBox only = requireDialog().findViewById(R.id.breaking_only);
+            TeamAlertPanel panel = team == Team.BENGALS ? cin : sea;
             boolean posted = granted && NewsAlerts.post(requireContext(), team, Collections.emptyList(),
-                    only.isChecked());
+                    panel.value().mode == TeamAlerts.Mode.BREAKING);
             updateWarning(new StringBuilder(posted ? "" : team.getDisplayName()));
         } else {
             checkChannels();

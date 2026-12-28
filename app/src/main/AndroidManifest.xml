@@ -26,6 +26,10 @@
                 android:resource="@xml/update_paths" />
         </provider>
         <activity
+            android:name=".alerts.ArticleNotificationActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.NoDisplay" />
+        <activity
             android:name=".MainActivity"
             android:exported="true">
             <intent-filter>
