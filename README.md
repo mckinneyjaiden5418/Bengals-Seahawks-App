@@ -261,7 +261,9 @@ Install the first compatible APK manually over the existing app. Keep your
 installed copy if Android reports a signing conflict. Once installed, tap the
 half-filled circle → **Check for updates** → **Download**. If prompted, allow
 installs from this app, return and tap **Install**. Confirm Android's update
-prompt. Downloaded installers in Downloads can be deleted after installation.
+prompt only if there is no harmful-app warning. If Play Protect flags the app,
+cancel and follow [Google's guidance](https://developers.google.com/android/play-protect/warning-dev-guidance).
+A matching signer verifies continuity, not safety. Downloaded installers in Downloads can be deleted after installation.
 The updater uses private cache storage. It checks the latest stable GitHub
 Release about once a day when notifications are enabled and posts once per
 newer build. The App updates channel is independent of news preferences.
@@ -276,18 +278,14 @@ a new public distribution. A different key cannot upgrade the existing app.
 The installer checks the release asset size and SHA-256 digest, package ID,
 build number and signing certificate before opening Android's installer.
 
-1. Increase versionCode and versionName for each release. Merge and check
-   out the tested master commit on the original PC with JDK 21 and SDK 36.1.
-2. Keep the same Android client config in app/google-services.json. Never
-   include the Pi service account. The public APK embeds client identifiers
-   and its client API key, so review Firebase restrictions before publishing.
-3. Run `.\publish-update.ps1` in PowerShell to build a non-debuggable APK
-   with the existing local signing identity. Verify the certificate against
-   the installed build with apksigner and test the upgrade on the A35.
-4. With GitHub CLI authenticated, run `.\publish-update.ps1 -Publish -TestedSha256 <hash-from-step-3>` from
-   a clean checkout to publish the exact tested APK as a **public** GitHub Release tagged
-   `build-<versionCode>` with asset `team-news.apk`. Merging alone does
-   not publish an update. Do not install temporary CI debug artifacts.
+For v1.15 (build 18) and later, follow the [release checklist](release/README.md).
+Run `.\publish-update.ps1` on clean merged master to prepare a versioned ZIP
+and separate instructions. Publishing is manual by default. Use the generated
+`-Verify` and `-CheckLive` commands before and after publishing. The updater
+also rejects debuggable APKs starting with this build.
+
+See the [measurement guide](release/measurements.md) for baseline checks
+on the Galaxy A35 and Raspberry Pi.
 
 ## Architecture
 

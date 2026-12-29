@@ -20,6 +20,9 @@ jobs:
       - run: python3 -m pip install -r server/requirements.txt
       - run: python3 -m unittest discover -s server -v
       - run: node --test gameday/test.mjs
+      - name: Offline release checks
+        shell: pwsh
+        run: ./release/test-checks.ps1
 
   verify:
     strategy:

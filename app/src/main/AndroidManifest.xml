@@ -28,6 +28,8 @@
         android:roundIcon="@mipmap/team_news"
         android:supportsRtl="true"
         android:theme="@style/Theme.BengalsSeahawksApp">
+        <meta-data android:name="com.mckinneyjaiden.bengalsseahawksapp.RELEASE_SOURCE"
+            android:value="@string/release_source" />
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.updates"

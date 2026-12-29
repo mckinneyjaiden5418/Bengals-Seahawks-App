@@ -30,10 +30,11 @@ public class ReleaseTest {
     @Test public void requiresExactPackageBuildAndSigningIdentity() throws Exception {
         Release release = Release.parse(JSON, 9);
         String[] key = {"local"};
-        assertTrue(release.matches("app", "app", 10, key, new String[]{"local"}));
-        assertFalse(release.matches("app", "other", 10, key, key));
-        assertFalse(release.matches("app", "app", 9, key, key));
-        assertFalse(release.matches("app", "app", 10, key, new String[]{"ci"}));
-        assertFalse(release.matches("app", "app", 10, null, null));
+        assertTrue(release.matches("app", "app", 10, key, new String[]{"local"}, false));
+        assertFalse(release.matches("app", "app", 10, key, key, true));
+        assertFalse(release.matches("app", "other", 10, key, key, false));
+        assertFalse(release.matches("app", "app", 9, key, key, false));
+        assertFalse(release.matches("app", "app", 10, key, new String[]{"ci"}, false));
+        assertFalse(release.matches("app", "app", 10, null, null, false));
     }
 }

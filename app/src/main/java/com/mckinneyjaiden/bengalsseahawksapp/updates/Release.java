@@ -43,8 +43,8 @@ final class Release {
     }
 
     boolean matches(String installedPackage, String apkPackage, long version,
-                    Object[] installedKeys, Object[] apkKeys) {
-        return installedPackage.equals(apkPackage) && version == code
+                    Object[] installedKeys, Object[] apkKeys, boolean debuggable) {
+        return !debuggable && installedPackage.equals(apkPackage) && version == code
                 && installedKeys != null && installedKeys.length == 1 && installedKeys[0] != null
                 && Arrays.equals(installedKeys, apkKeys);
     }
