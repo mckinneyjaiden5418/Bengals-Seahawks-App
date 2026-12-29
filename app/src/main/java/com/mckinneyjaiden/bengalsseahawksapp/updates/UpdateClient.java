@@ -1,6 +1,7 @@
 package com.mckinneyjaiden.bengalsseahawksapp.updates;
 
 import android.content.Context;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
@@ -110,7 +111,9 @@ final class UpdateClient {
         PackageManager pm = context.getPackageManager();
         PackageInfo installed = pm.getPackageInfo(context.getPackageName(), PackageManager.GET_SIGNATURES);
         PackageInfo candidate = pm.getPackageArchiveInfo(apk.getPath(), PackageManager.GET_SIGNATURES);
-        return candidate != null && release.matches(installed.packageName, candidate.packageName,
-                PackageInfoCompat.getLongVersionCode(candidate), installed.signatures, candidate.signatures);
+        return candidate != null && candidate.applicationInfo != null
+                && release.matches(installed.packageName, candidate.packageName,
+                PackageInfoCompat.getLongVersionCode(candidate), installed.signatures, candidate.signatures,
+                (candidate.applicationInfo.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0);
     }
 }

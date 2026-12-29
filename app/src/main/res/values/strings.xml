@@ -84,7 +84,7 @@
     <string name="update_failed">Download or verification failed. Check your connection and signing key. Keep your installed app.</string>
     <string name="update_downloading">Downloading and verifying…</string>
     <string name="update_download">Download</string>
-    <string name="update_ready">Verified. Android will ask you to confirm the update.</string>
+    <string name="update_ready">The package, build number, signature and download checksum match. If Play Protect reports harm, cancel installation and review the warning.</string>
     <string name="update_permission">Allow installs from this app in Settings, then come back and tap Install.</string>
     <string name="update_settings">Open settings</string>
     <string name="update_install">Install</string>
