@@ -1,0 +1,24 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <!-- Transparent stripes and eye stay visible when Android tints the icon. -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2,9 L5,3 H10 Q8,13 13,20 Q12,11 15,3 H23
+            C30,3 32,9 27,13 Q29,14 29,15 L18,26 H5 L2,20 H6 V9 Z
+            M17,7 H22 A2,2 0,0 1,22 11 H17 Z
+            M17,15 H21 A2,2 0,0 1,21 19 H17 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M4,43 L43,4 L45,6 L6,45 Z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M26,29 L31,24 H37 Q40,24 42,26
+            Q50,27 44,39 Q45,35 40,35 H23 Q20,35 22,33 L24,31 H28
+            L31,33 H40 Q43,33 45,34 Q44,31 40,31 H33 L30,29
+            Q32,27 34,27 Q34,30 37,30 Q40,30 41,27
+            Q38,28 36,26 Q32,24 28,29 Z" />
+</vector>

@@ -71,7 +71,7 @@ public final class UpdateWorker extends Worker {
         Intent intent = new Intent(context, MainActivity.class).setAction(ACTION);
         PendingIntent tap = PendingIntent.getActivity(context, ID, intent, PendingIntent.FLAG_IMMUTABLE);
         manager.notify(ID, new NotificationCompat.Builder(context, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_sys_download_done)
+                .setSmallIcon(R.drawable.ic_team_notification)
                 .setContentTitle(context.getString(R.string.update_found, release.code))
                 .setContentText(context.getString(R.string.update_prompt))
                 .setAutoCancel(true).setContentIntent(tap).build());

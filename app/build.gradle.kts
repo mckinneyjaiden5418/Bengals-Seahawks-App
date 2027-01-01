@@ -23,8 +23,8 @@ android {
         applicationId = "com.mckinneyjaiden.bengalsseahawksapp"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.15"
+        versionCode = 19
+        versionName = "1.16"
         val source = providers.gradleProperty("releaseSource").orElse("local").get()
         resValue("string", "release_source", "git:$source")
 

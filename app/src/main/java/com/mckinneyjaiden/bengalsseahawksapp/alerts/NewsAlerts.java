@@ -82,7 +82,7 @@ public final class NewsAlerts {
         if (breaking) title = context.getString(R.string.breaking_title, title);
         String text = test ? context.getString(R.string.test_text) : rows.get(0).headline();
         NotificationCompat.Builder alert = new NotificationCompat.Builder(context, channel)
-                .setSmallIcon(R.drawable.ic_alert).setContentTitle(title).setContentText(text)
+                .setSmallIcon(R.drawable.ic_team_notification).setContentTitle(title).setContentText(text)
                 .setColor(breaking ? 0xffbd1426 : team == Team.BENGALS ? 0xfffb4f14 : 0xff002244)
                 .setContentIntent(tap).setAutoCancel(true)
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(text));
